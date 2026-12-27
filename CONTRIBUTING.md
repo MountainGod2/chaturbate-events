@@ -1,6 +1,6 @@
 # Development
 
-Install rustup and uv. The repository pins Rust 1.91.1 with rustfmt and Clippy. The checked-in
+Install rustup and uv. The repository pins Rust 1.100.1 with rustfmt and Clippy. The checked-in
 `.python-version` selects CPython 3.12 for development. The library supports
 standard CPython 3.11 and later. Keep Cargo.lock and uv.lock under version control.
 
@@ -193,7 +193,7 @@ the verification job is passed to the separate publishing job.
 
 ## Compatibility and CI
 
-The pinned toolchain is the supported Rust build baseline. CI checks Python
+Cargo declares the minimum Rust version. Use the pinned toolchain for CI and releases. CI checks Python
 quality, Rust, documentation and packaging independently. The Linux test
 matrix installs the same ABI3 wheel on Python 3.11 through 3.15. A separate
 Python 3.11 job exercises Pydantic 2.11.0. Windows and macOS build from source.
