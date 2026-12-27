@@ -59,3 +59,17 @@ async def test_invalid_second_page_keeps_committed_cursor(feed: Feed) -> None:
         assert event.id == "recovered"
     assert "i=first" in feed.requests[1]
     assert feed.requests[1] == feed.requests[2]
+
+
+async def test_timeout_replaces_encoded_keys_only_on_initial_request(
+    feed: Feed,
+) -> None:
+    feed.page(cursor="a%2Fb&%74imeout=7")
+    feed.page()
+    async with EventClient(feed.url + "?time%6Fut=89&&i=a%2Fb", timeout=2) as client:
+        await client.poll()
+        await client.poll()
+    assert [request.split("?")[1] for request in feed.requests] == [
+        "i=a%2Fb&timeout=2",
+        "i=a%2Fb&%74imeout=7&timeout=0",
+    ]

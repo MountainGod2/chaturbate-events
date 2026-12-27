@@ -11,36 +11,48 @@ pub fn parse(raw: &str, local: bool) -> Option<(Url, bool)> {
         "127.0.0.1" if local => false,
         _ => return None,
     };
-    let path = url.path().strip_suffix('/').unwrap_or(url.path());
-    let fields: Vec<_> = path.split('/').collect();
+    // URL parsing can silently remove empty userinfo or normalize dot segments.
+    let (authority, rest) = raw.split_once(':')?.1.strip_prefix("//")?.split_once('/')?;
+    let path = rest.split('?').next()?;
     if url.scheme() != "https"
-        || !url.username().is_empty()
-        || url.password().is_some()
-        || !matches!(fields.as_slice(), ["", "events", user, token] if !user.is_empty() && !token.is_empty())
-        || raw
-            .split_once("://")?
-            .1
-            .split_once('/')?
-            .1
-            .split('?')
-            .next()?
-            != url.path().strip_prefix('/')?
+        || authority.contains('@')
+        || path != url.path().strip_prefix('/')?
+        || path
+            .as_bytes()
+            .windows(3)
+            .any(|part| part.eq_ignore_ascii_case(b"%2f") || part.eq_ignore_ascii_case(b"%5c"))
     {
+        return None;
+    }
+    let credentials = path.strip_prefix("events/")?;
+    let (user, token) = credentials
+        .strip_suffix('/')
+        .unwrap_or(credentials)
+        .split_once('/')?;
+    if user.is_empty() || token.is_empty() || token.contains('/') {
         return None;
     }
     Some((url, testbed))
 }
 
 pub fn initial(mut url: Url, timeout: u8) -> Url {
-    let mut query: Vec<_> = url
+    // Match decoded keys like page_deadline, retaining the exact wire encoding
+    // of all other parameters. query_pairs skips empty fields.
+    let mut query = String::new();
+    let fields = url
         .query()
         .unwrap_or_default()
         .split('&')
-        .filter(|s| !s.is_empty() && s.split('=').next() != Some("timeout"))
-        .map(str::to_owned)
-        .collect();
-    query.push(format!("timeout={timeout}"));
-    url.set_query(Some(&query.join("&")));
+        .filter(|s| !s.is_empty());
+    for (field, (key, _)) in fields.zip(url.query_pairs()) {
+        if key != "timeout" {
+            query.push_str(field);
+            query.push('&');
+        }
+    }
+    query.push_str("timeout=");
+    query.push_str(&timeout.to_string());
+    url.set_query(Some(&query));
     url
 }
 
