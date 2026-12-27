@@ -3,8 +3,12 @@
 Install rustup and uv. The repository pins Rust 1.100.1 with rustfmt and Clippy. The checked-in
 `.python-version` selects CPython 3.12 for development. The library supports
 standard CPython 3.11 and later. Keep Cargo.lock and uv.lock under version control.
-For standalone Cargo checks, put a supported Python on PATH or set
-`PYO3_PYTHON` to its executable. Maturin selects the build interpreter itself.
+
+Rust tests link to the Python development library. The commands below use
+the project interpreter. If the system Python lacks libpython, install
+a managed interpreter with `uv python install 3.12` and use
+`uv sync --managed-python --locked --group docs`. For standalone Cargo
+commands, put that interpreter on PATH or set `PYO3_PYTHON` to its executable.
 
 ```bash
 uv sync --locked --group docs
@@ -12,8 +16,8 @@ uv run --locked --group docs zensical build --strict
 uv run --locked maturin develop
 uv run scripts/release.py check
 cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
+uv run --no-sync cargo clippy --locked --all-targets -- -D warnings
+uv run --no-sync cargo test --locked
 uv run --locked ruff check
 uv run --locked ruff format --check
 uv run --locked pyrefly check
