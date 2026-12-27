@@ -9,6 +9,7 @@ from .models import Event
 _log = logging.getLogger(__name__)
 _T = TypeVar("_T", bound=Event)
 _Handler = Callable[[Event], Awaitable[None]]
+_Subscription = tuple[type[object] | None, _Handler]
 
 
 class EventRouter:
@@ -19,7 +20,8 @@ class EventRouter:
     ) -> None:
         """Optionally report failures to an async callback receiving index and error."""
         self._on_error = on_error
-        self._handlers: list[tuple[type[object] | None, _Handler]] = []
+        # Registrations are rare. Each dispatch keeps its original snapshot.
+        self._handlers: tuple[_Subscription, ...] = ()
 
     def on(
         self, event_type: type[_T]
@@ -29,7 +31,7 @@ class EventRouter:
         def register(
             handler: Callable[[_T], Awaitable[None]],
         ) -> Callable[[_T], Awaitable[None]]:
-            self._handlers.append((event_type, cast(_Handler, handler)))
+            self._handlers += ((event_type, cast(_Handler, handler)),)
             return handler
 
         return register
@@ -38,14 +40,14 @@ class EventRouter:
         """Subscribe to all events, including unknown methods."""
 
         def register(handler: _Handler) -> _Handler:
-            self._handlers.append((None, handler))
+            self._handlers += ((None, handler),)
             return handler
 
         return register
 
     async def dispatch(self, event: Event) -> None:
         """Await matching handlers, isolating ordinary failures and propagating cancellation."""
-        for index, (kind, handler) in enumerate(tuple(self._handlers)):
+        for index, (kind, handler) in enumerate(self._handlers):
             if kind is None or isinstance(event, kind):
                 try:
                     await handler(event)

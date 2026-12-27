@@ -108,18 +108,18 @@ class EventClient:
 
     async def __anext__(self) -> Event:
         while not self._pending:
-            await self._read()
+            self._pending.extend(await self._read())
         return self._pending.popleft()
 
     async def poll(self) -> list[Event]:
         """Return the buffered remainder or fetch one page, possibly empty."""
         if not self._pending:
-            await self._read()
+            return await self._read()
         events = list(self._pending)
         self._pending.clear()
         return events
 
-    async def _read(self) -> None:
+    async def _read(self) -> list[Event]:
         transport = self._check_open()
         if self._busy:
             raise ConcurrentReadError("Only one reader is allowed per client")
@@ -148,7 +148,7 @@ class EventClient:
             ) > self._limits.max_url_bytes or not transport.advance(page.next_url):
                 del page
                 raise PaginationError("Unexpected continuation URL")
-            self._pending.extend(page.events)
+            return page.events
         finally:
             self._busy = False
 
