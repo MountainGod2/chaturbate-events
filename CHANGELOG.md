@@ -16,3 +16,15 @@
   lengths and retry delays.
 - Display anonymous tips safely and use `public_dump()` for event categories
   without identifiers or payloads.
+
+### Fixed
+
+- Reject empty URL user information and encoded credential path separators.
+  Replace encoded timeout keys on the first request and preserve server cursors.
+- Surface an HTTP error when a numeric Retry-After exceeds the supported range.
+- Build the Rust transport without a hard-coded virtual environment path.
+
+### Changed
+
+- Reduce temporary allocations for polling, event routing and URL length checks.
+- Use Rust 1.100.1 for development and releases, PyO3 0.30 and rand 0.10.

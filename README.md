@@ -6,8 +6,10 @@ Rust transport. Standard CPython 3.11 or later is required.
 
 ## Install
 
-Use `uv add chaturbate-events` (recommended) or
-`python -m pip install chaturbate-events`.
+For this unreleased version, install rustup and uv, then run
+`uv sync --locked` from the checkout. To use the checkout in another project,
+run `uv add /path/to/chaturbate-events` there. See the
+[development guide](CONTRIBUTING.md) for build and test instructions.
 
 ## Quickstart
 
@@ -33,7 +35,7 @@ from chaturbate_events import EventClient
 async def main() -> None:
     async with EventClient.from_env() as client:
         async for event in client:
-            print(event.method, event.id)
+            print(event.public_dump())
 
 
 if __name__ == "__main__":

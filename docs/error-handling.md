@@ -12,7 +12,10 @@ Only GET requests are issued. Network errors, timeouts and HTTP 408, 429, 500,
 502, 503 and 504 permit retries. The default allows three additional attempts
 with delays of 1, 2 and 4 seconds, each randomized between half and full delay.
 The computed cap is 60 seconds. Retry-After in seconds or HTTP-date format
-takes precedence. Delays beyond the configured limit (default 24 hours) surface the error immediately.
+takes precedence. Delays beyond the configured limit (default 24 hours)
+surface the error immediately. Numeric delays exceeding the unsigned 64-bit
+range are reported at its upper bound, converted to floating-point seconds.
+Respect the service cooldown before retrying manually.
 Set `RetryPolicy(max_retries=0)` to disable automatic retries. When the retry
 budget is spent, the next manual poll still respects request pacing and server
 cooldowns within that limit. It incurs no additional client backoff.
@@ -39,7 +42,7 @@ async def main() -> None:
             retry_policy=RetryPolicy(max_retries=2)
         ) as client:
             async for event in client:
-                print(event.method)
+                print(event.public_dump())
     except AuthenticationError:
         print("Check the token in the account settings.")
     except RateLimitError as error:

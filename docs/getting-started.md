@@ -41,7 +41,7 @@ from chaturbate_events import EventClient
 async def main() -> None:
     async with EventClient.from_env() as client:
         async for event in client:
-            print(event.method, event.id)
+            print(event.public_dump())
 
 
 if __name__ == "__main__":
