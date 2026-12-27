@@ -174,7 +174,7 @@ The hook scans staged changes. CI also checks the working tree and history.
 Use synthetic values in tests. Never bypass a real finding by expanding
 an allowlist. Rotate exposed tokens before removing them from history.
 
-The uv resolver waits one week for new versions. Renovate waits eight days.
+The uv resolver and Renovate wait 14 days for new releases.
 For an urgent patch review the upstream advisory and introduce a narrowly
 scoped, documented exception for the affected package, regenerate the lock,
 test and remove the exception when eligible. Review scanner versions and
