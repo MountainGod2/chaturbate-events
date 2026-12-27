@@ -1,0 +1,12 @@
+{
+  "method": "privateMessage",
+  "object": {
+    "broadcaster": "testuser",
+    "message": {
+      "fromUser": "viewer1",
+      "toUser": "testuser",
+      "message": "Sample direct message"
+    }
+  },
+  "id": "sample-8"
+}

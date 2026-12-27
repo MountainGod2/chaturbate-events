@@ -1,0 +1,81 @@
+[build-system]
+requires = ["maturin==1.16.0"]
+build-backend = "maturin"
+
+[project]
+name = "chaturbate-events"
+dynamic = ["version"]
+description = "Typed asyncio client for the Chaturbate Events API with a Rust HTTP backend"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["pydantic>=2.11,<3"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Framework :: AsyncIO",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Rust",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/MountainGod2/chaturbate-events"
+Repository = "https://github.com/MountainGod2/chaturbate-events"
+Issues = "https://github.com/MountainGod2/chaturbate-events/issues"
+Changelog = "https://github.com/MountainGod2/chaturbate-events/blob/main/CHANGELOG.md"
+Security = "https://github.com/MountainGod2/chaturbate-events/security/policy"
+
+[dependency-groups]
+docs = ["zensical==0.1.7", "mkdocstrings[python]==1.0.8"]
+dev = [
+    "hypothesis==6.177.1",
+    "pytest==9.2.0",
+    "pytest-timeout==2.4.0",
+    "packaging==26.4",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.8",
+    "pyrefly==1.5.3",
+    "maturin==1.16.0",
+    "trustme==1.2.1",
+]
+
+[tool.maturin]
+python-source = "python"
+module-name = "chaturbate_events._native"
+locked = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+timeout = 30
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+addopts = "--strict-markers --strict-config"
+
+[tool.pyrefly]
+project-includes = ["python/**/*.py", "python/**/*.pyi", "examples/**/*.py", "tests/**/*.py", "scripts/**/*.py"]
+search-path = ["python", "tests", "scripts"]
+python-version = "3.11"
+check-unannotated-defs = true
+
+[tool.pyrefly.errors]
+unannotated-parameter = "error"
+unannotated-return = "error"
+no-any-return-implicit = "error"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "ASYNC", "RUF", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+
+[tool.uv]
+exclude-newer = "1 week"

@@ -1,0 +1,13 @@
+name: Bug report
+description: Describe the failure, reproduction steps and Python and OS versions.
+body:
+  - type: markdown
+    attributes:
+      value: Never include credentials, feed URLs or private messages.
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Describe the failure, reproduction steps and Python and OS versions.
+    validations:
+      required: true

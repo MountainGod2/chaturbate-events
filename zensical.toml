@@ -1,0 +1,32 @@
+[project]
+site_name = "chaturbate-events"
+site_description = "A typed asyncio client for the Chaturbate Events API"
+nav = [
+    { "Overview" = "index.md" },
+    { "Getting started" = "getting-started.md" },
+    { "Configuration" = "configuration.md" },
+    { "Events" = "events.md" },
+    { "Routing" = "routing.md" },
+    { "Error handling" = "error-handling.md" },
+    { "Security and privacy" = "security.md" },
+    { "API" = [
+        { "Client" = "api/client.md" },
+        { "Models" = "api/models.md" },
+        { "Router" = "api/router.md" },
+        { "Exceptions" = "api/exceptions.md" },
+    ] },
+]
+
+[project.plugins.search]
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["python"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+show_source = false
+show_root_heading = true
+show_signature_annotations = true
+members_order = "source"
+show_if_no_docstring = true
+inherited_members = ["public_dump", "id", "broadcaster", "user", "message", "color", "bg_color", "font"]

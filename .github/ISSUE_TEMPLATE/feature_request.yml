@@ -1,0 +1,13 @@
+name: Feature request
+description: Describe the use case and proposed Python API.
+body:
+  - type: markdown
+    attributes:
+      value: Never include credentials, feed URLs or private messages.
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Describe the use case and proposed Python API.
+    validations:
+      required: true

@@ -1,0 +1,25 @@
+title = "chaturbate-events credential protection"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "events-feed-url"
+description = "Credential-bearing Events API URL"
+regex = '''(?i)https?://(?:eventsapi\.chaturbate\.com|events\.testbed\.cb\.dev)(?::[0-9]+)?/events/[^/\s"'?#]+/([^/\s"'?#]+)'''
+secretGroup = 1
+
+[[rules.allowlists]]
+description = "Exact synthetic credential values in local tests and CI"
+regexTarget = "secret"
+regexes = ['''^(?:secret-key|synthetic-token|key|t|z|\.\.)$''']
+
+[[rules]]
+id = "events-credential-assignment"
+description = "Events API environment variable with a literal value"
+regex = '''(?i)\b(?:CB_EVENTS_URL|CB_TOKEN|CB_API_TOKEN|EVENTS_FEED_URL|CB_EVENTS_TOKEN|CB_API_URL|CHATURBATE_TOKEN)["']?[ \t]*[:=][ \t]*["']?([^\s"'`]+)'''
+secretGroup = 1
+
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = ['''^\$\{?[A-Z_]+\}?$''']

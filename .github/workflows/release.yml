@@ -1,0 +1,205 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  eligible:
+    outputs:
+      notes: ${{ steps.notes.outputs.artifact-id }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.15"
+          enable-cache: false
+      - name: Verify tag history and extract the reviewed changelog entry
+        run: uv run scripts/release.py check --github --tag "$GITHUB_REF_NAME" --notes "$RUNNER_TEMP/notes.md"
+      - id: notes
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: notes-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/notes.md
+          if-no-files-found: error
+  ci:
+    needs: eligible
+    uses: ./.github/workflows/ci.yml
+  security:
+    needs: eligible
+    uses: ./.github/workflows/security.yml
+  source:
+    needs: [ci, security]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.15"
+          enable-cache: false
+      - run: uv sync --locked --no-install-project
+      - run: uv run --no-sync maturin sdist --out dist
+      - run: uv pip install --no-build-isolation --no-deps dist/*.tar.gz
+      - run: uv run --no-sync python -c "import chaturbate_events"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-source
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  wheels:
+    needs: [ci, security]
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64
+          - os: ubuntu-24.04-arm
+            target: aarch64
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            musl: true
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            musl: true
+          - os: macos-15
+            target: aarch64
+          - os: macos-15-intel
+            target: x86_64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.musl && 'musllinux_1_2' || 'auto' }}
+          rust-toolchain: "1.91.1"
+          maturin-version: "v1.16.0"
+          args: --release --locked --out dist
+      - name: Check musl wheel in Alpine
+        if: matrix.musl
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc sh -ec '
+            python -m pip install /dist/*.whl
+            python -c "import chaturbate_events"
+          '
+      - name: Install and import wheel
+        if: ${{ !matrix.musl }}
+        shell: bash
+        run: |
+          python -m pip install dist/*.whl
+          python -c "from chaturbate_events import EventClient; EventClient('https://eventsapi.chaturbate.com/events/u/key/')"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-${{ matrix.os }}-${{ matrix.target }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  verify:
+    needs: [source, wheels]
+    runs-on: ubuntu-latest
+    outputs:
+      bundle: ${{ steps.checked.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.15"
+          enable-cache: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: release-*
+          path: incoming
+      - name: Reject duplicate names and unexpected artifact layouts
+        run: |
+          mkdir dist
+          python - <<'PY'
+          from pathlib import Path
+          for artifact in Path("incoming").iterdir():
+              if not artifact.is_dir():
+                  raise SystemExit("Invalid artifact")
+              file, = artifact.iterdir()
+              dest = Path("dist") / file.name
+              if not file.is_file() or file.is_symlink() or dest.exists():
+                  raise SystemExit("Invalid or duplicate asset")
+              file.rename(dest)
+          PY
+      - run: uv run scripts/verify_distributions.py dist "$RUNNER_TEMP/unpacked"
+      - run: bash scripts/security-tools.sh "$RUNNER_TEMP/scanners"
+      - run: '"$RUNNER_TEMP/scanners/gitleaks" dir --redact=100 --config .gitleaks.toml "$RUNNER_TEMP/unpacked"'
+      - run: uvx twine==7.0.0 check --strict dist/*
+      - id: checked
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: verified-${{ github.run_attempt }}
+          path: dist/*
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.verify.outputs.bundle }}
+          merge-multiple: true
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+
+  github-release:
+    needs: [eligible, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.eligible.outputs.notes }}
+          merge-multiple: true
+          path: notes
+      - name: Publish the GitHub release for the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            flags+=(--prerelease --latest=false)
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "chaturbate-events $GITHUB_REF_NAME" \
+            --notes-file notes/notes.md "${flags[@]}"

@@ -1,0 +1,28 @@
+[package]
+name = "chaturbate-events"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91.1"
+description = "Async Chaturbate Events API transport for Python"
+repository = "https://github.com/MountainGod2/chaturbate-events"
+publish = false
+license = "MIT"
+include = ["/src/**/*.rs", "/Cargo.toml", "/Cargo.lock", "/python/chaturbate_events/*.py", "/python/chaturbate_events/*.pyi", "/python/chaturbate_events/py.typed", "/python/chaturbate_events/models/*.py", "/pyproject.toml", "/LICENSE", "/README.md"]
+
+[lib]
+name = "_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.29", features = ["abi3-py311"] }
+pyo3-async-runtimes = { version = "0.29", features = ["tokio-runtime"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots"] }
+tokio = { version = "1", features = ["time", "sync"] }
+rand = "0.9"
+httpdate = "1"
+secrecy = "0.10"
+thiserror = "2"
+
+[dev-dependencies]
+wiremock = "0.6"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "test-util"] }

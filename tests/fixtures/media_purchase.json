@@ -1,0 +1,32 @@
+{
+  "method": "mediaPurchase",
+  "object": {
+    "broadcaster": "testuser",
+    "user": {
+      "colorGroup": "t",
+      "fcAutoRenew": false,
+      "gender": "m",
+      "hasDarkmode": false,
+      "hasTokens": true,
+      "inFanclub": false,
+      "inPrivateShow": false,
+      "isBroadcasting": true,
+      "isFollower": true,
+      "isMod": false,
+      "isOwner": false,
+      "isSilenced": false,
+      "isSpying": false,
+      "language": "en",
+      "recentTips": "few",
+      "subgender": "",
+      "username": "viewer1"
+    },
+    "media": {
+      "type": "photos",
+      "name": "Sample set",
+      "id": 17,
+      "tokens": 30
+    }
+  },
+  "id": "sample-9"
+}
