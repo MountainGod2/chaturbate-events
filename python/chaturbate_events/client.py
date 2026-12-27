@@ -143,9 +143,9 @@ class EventClient:
                 raise ResponseValidationError(
                     "Invalid feed response or event count limit exceeded"
                 )
-            if len(
-                page.next_url.encode("utf-8")
-            ) > self._limits.max_url_bytes or not transport.advance(page.next_url):
+            if not _fits_url_budget(
+                page.next_url, self._limits
+            ) or not transport.advance(page.next_url):
                 del page
                 raise PaginationError("Unexpected continuation URL")
             return page.events
@@ -180,14 +180,19 @@ def _validate_options(
         raise ConfigurationError("Expected a RetryPolicy")
 
 
+def _fits_url_budget(url: str, limits: ResourceLimits) -> bool:
+    # Bound the temporary encoding even for an oversized continuation.
+    limit = limits.max_url_bytes
+    return len(url) <= limit and (
+        url.isascii() or len(url.encode("utf-8", "surrogatepass")) <= limit
+    )
+
+
 def _create_transport(
     url: str, timeout: int, policy: RetryPolicy, limits: ResourceLimits
 ) -> Transport:
     try:
-        if (
-            not isinstance(url, str)
-            or len(url.encode("utf-8", "surrogatepass")) > limits.max_url_bytes
-        ):
+        if not isinstance(url, str) or not _fits_url_budget(url, limits):
             raise ConfigurationError("Expected a complete Events API URL")
         try:
             return Transport(
