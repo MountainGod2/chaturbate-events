@@ -15,6 +15,7 @@ from conftest import Feed
     "body",
     [
         b"invalid",
+        b'{"events":{},"nextUrl":"unused"}',
         b'{"events":[],"nextUrl":"https://other.example/events/u/secret-key/"}',
         b'{"events":[{"method":"tip","object":{},"id":"t"}],"nextUrl":"secret-key"}',
     ],
