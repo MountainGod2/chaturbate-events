@@ -2,8 +2,17 @@ import asyncio
 from collections.abc import AsyncIterator
 
 import pytest
-from chaturbate_events import Event, EventRouter, EventType, TipEvent, UserEnterEvent
+from chaturbate_events import (
+    AuthenticationError,
+    Event,
+    EventClient,
+    EventRouter,
+    EventType,
+    TipEvent,
+    UserEnterEvent,
+)
 from chaturbate_events.models.response import _Page
+from conftest import Feed
 
 
 async def test_dispatch(caplog: pytest.LogCaptureFixture) -> None:
@@ -99,3 +108,33 @@ async def test_registration_during_dispatch_applies_to_next_event() -> None:
     assert calls == ["first"]
     await router.dispatch(event)
     assert calls == ["first", "first", "late"]
+
+
+async def test_run_routes_feed_until_authentication_error(feed: Feed) -> None:
+    feed.page(cursor="first")
+    feed.page(
+        {"id": "one", "method": "userEnter", "object": {"user": {"username": "u"}}},
+        {"id": "two", "method": "future", "object": {}},
+        cursor="second",
+    )
+    feed.responses.append((401, b""))
+    router = EventRouter()
+    seen: list[str] = []
+
+    @router.on(UserEnterEvent)
+    async def enter(event: UserEnterEvent) -> None:
+        seen.append(event.user.username)
+
+    @router.on_any()
+    async def record(event: Event) -> None:
+        seen.append(event.public_dump()["method"])
+
+    async with EventClient(feed.url, timeout=0) as client:
+        with pytest.raises(AuthenticationError):
+            await router.run(client)
+    assert seen == ["u", "userEnter", "unknown"]
+    assert [req.split("?")[1] for req in feed.requests] == [
+        "timeout=0",
+        "i=first&timeout=0",
+        "i=second&timeout=0",
+    ]
