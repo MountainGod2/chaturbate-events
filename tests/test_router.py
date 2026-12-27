@@ -77,3 +77,25 @@ async def test_error_callback_is_isolated(caplog: pytest.LogCaptureFixture) -> N
     assert calls == ["0 ValueError", "last"]
     assert "private data" not in caplog.text
     assert "RuntimeError" in caplog.text
+
+
+async def test_registration_during_dispatch_applies_to_next_event() -> None:
+    router = EventRouter()
+    calls: list[str] = []
+
+    async def late(event: Event) -> None:
+        calls.append("late")
+
+    @router.on_any()
+    async def first(event: Event) -> None:
+        if not calls:
+            router.on_any()(late)
+        calls.append("first")
+
+    event = UserEnterEvent.model_validate(
+        {"method": "userEnter", "user": {"username": "viewer"}, "id": "one"}
+    )
+    await router.dispatch(event)
+    assert calls == ["first"]
+    await router.dispatch(event)
+    assert calls == ["first", "first", "late"]

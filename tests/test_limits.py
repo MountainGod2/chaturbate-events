@@ -72,3 +72,12 @@ async def test_chunk_exceeds_limit_before_end_of_stream(feed: Feed) -> None:
         feed.page()
         assert await client.poll() == []
     assert feed.requests[0] == feed.requests[1]
+
+
+async def test_exact_response_limit_is_inclusive(feed: Feed) -> None:
+    feed.page()
+    limit = len(feed.responses[0][1])
+    async with EventClient(
+        feed.url, limits=ResourceLimits(max_response_bytes=limit)
+    ) as client:
+        assert await client.poll() == []

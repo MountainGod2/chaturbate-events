@@ -102,3 +102,16 @@ def test_fixture_round_trip(path: Path) -> None:
     }
     if isinstance(event, TipEvent):
         assert event.display_name == ("Anonymous" if event.tip.is_anon else "viewer1")
+
+
+def test_flatten_preserves_input_and_envelope_identity() -> None:
+    payload = {"id": "inner", "method": "future", "extra": True}
+    raw = {"id": "outer", "method": "broadcastStart", "object": payload.copy()}
+    page = {"events": [raw], "nextUrl": "unused"}
+    before = json.dumps(page)
+    for decoded in (_Page.model_validate(page), _Page.model_validate_json(before)):
+        (event,) = decoded.events
+        assert isinstance(event, BroadcastStartEvent)
+        assert event.id == "outer"
+        assert event.model_extra == {"extra": True}
+    assert json.dumps(page) == before
