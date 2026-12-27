@@ -1,0 +1,8 @@
+{
+  "method": "roomSubjectChange",
+  "object": {
+    "broadcaster": "testuser",
+    "subject": "Sample room"
+  },
+  "id": "sample-10"
+}

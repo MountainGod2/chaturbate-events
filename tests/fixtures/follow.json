@@ -1,0 +1,26 @@
+{
+  "method": "follow",
+  "object": {
+    "broadcaster": "testuser",
+    "user": {
+      "colorGroup": "t",
+      "fcAutoRenew": false,
+      "gender": "m",
+      "hasDarkmode": false,
+      "hasTokens": true,
+      "inFanclub": false,
+      "inPrivateShow": false,
+      "isBroadcasting": true,
+      "isFollower": true,
+      "isMod": false,
+      "isOwner": false,
+      "isSilenced": false,
+      "isSpying": false,
+      "language": "en",
+      "recentTips": "few",
+      "subgender": "",
+      "username": "viewer1"
+    }
+  },
+  "id": "sample-4"
+}

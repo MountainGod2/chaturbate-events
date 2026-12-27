@@ -1,0 +1,7 @@
+{
+  "method": "broadcastStart",
+  "object": {
+    "broadcaster": "testuser"
+  },
+  "id": "sample-0"
+}

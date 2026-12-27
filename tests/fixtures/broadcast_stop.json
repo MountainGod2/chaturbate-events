@@ -1,0 +1,7 @@
+{
+  "method": "broadcastStop",
+  "object": {
+    "broadcaster": "testuser"
+  },
+  "id": "sample-1"
+}

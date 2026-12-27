@@ -1,0 +1,15 @@
+/.github/ @MountainGod2
+/.githooks/ @MountainGod2
+/.gitleaks.toml @MountainGod2
+/scripts/ @MountainGod2
+/Cargo.* @MountainGod2
+/rust-toolchain.toml @MountainGod2
+/pyproject.toml @MountainGod2
+/uv.lock @MountainGod2
+/deny.toml @MountainGod2
+/renovate.json @MountainGod2
+/SECURITY.md @MountainGod2
+/src/ @MountainGod2
+/python/chaturbate_events/ @MountainGod2
+/CHANGELOG.md @MountainGod2
+/.python-version @MountainGod2

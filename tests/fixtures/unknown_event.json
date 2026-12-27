@@ -1,0 +1,13 @@
+{
+  "method": "unknownEvent",
+  "object": {
+    "broadcaster": "testuser",
+    "newField": {
+      "nested": [
+        1,
+        2
+      ]
+    }
+  },
+  "id": "sample-12"
+}

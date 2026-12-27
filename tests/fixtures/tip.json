@@ -1,0 +1,31 @@
+{
+  "method": "tip",
+  "object": {
+    "broadcaster": "testuser",
+    "tip": {
+      "isAnon": false,
+      "message": "",
+      "tokens": 25
+    },
+    "user": {
+      "colorGroup": "t",
+      "fcAutoRenew": false,
+      "gender": "m",
+      "hasDarkmode": false,
+      "hasTokens": true,
+      "inFanclub": false,
+      "inPrivateShow": false,
+      "isBroadcasting": true,
+      "isFollower": true,
+      "isMod": false,
+      "isOwner": false,
+      "isSilenced": false,
+      "isSpying": false,
+      "language": "en",
+      "recentTips": "few",
+      "subgender": "",
+      "username": "viewer1"
+    }
+  },
+  "id": "1797305204405-0"
+}
