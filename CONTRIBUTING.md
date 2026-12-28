@@ -199,10 +199,12 @@ the verification job is passed to the separate publishing job.
 
 ## Compatibility and CI
 
-Cargo declares the minimum Rust version. Use the pinned toolchain for CI
-and releases. CI checks Python
-quality, Rust, documentation and packaging independently. The Linux test
-matrix installs the same ABI3 wheel on Python 3.11 through 3.15. A separate
+The `minimum-rust` job reads `package.rust-version` from `Cargo.toml` and
+runs `cargo check --locked --lib` on that toolchain. The full Rust tests,
+formatting, Clippy and releases use the toolchain in `rust-toolchain.toml`.
+
+CI checks Python quality, Rust, documentation and packaging independently.
+The Linux test matrix installs the same ABI3 wheel on Python 3.11 through 3.15. A separate
 Python 3.11 job exercises Pydantic 2.11.0. Windows and macOS build from source.
 Cargo caching applies to ordinary CI only. Release tags bypass that cache.
 
