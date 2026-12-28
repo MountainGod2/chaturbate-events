@@ -4,27 +4,27 @@
 
 ### Added
 
-- Stream events asynchronously or poll a batch at a time using the complete
-  account URL. The client detects production and testbed feeds automatically.
-- Handle twelve known event types with typed Pydantic models. New methods
-  retain their original payloads in `UnknownEvent`.
-- Register sequential handlers by event class and optionally report failures
-  through an asynchronous error callback.
-- Use a pooled Rust HTTPS transport with request pacing, configurable retries,
-  exponential backoff and server-directed cooldowns.
-- Validate continuation URLs and bound response sizes, event counts, URL
-  lengths and retry delays.
-- Display anonymous tips safely and use `public_dump()` for event categories
-  without identifiers or payloads.
-
-### Fixed
-
-- Reject empty URL user information and encoded credential path separators.
-  Replace encoded timeout keys on the first request and preserve server cursors.
-- Surface an HTTP error when a numeric Retry-After exceeds the supported range.
-- Build the Rust transport without a hard-coded virtual environment path.
-
-### Changed
-
-- Reduce temporary allocations for polling, event routing and URL length checks.
-- Use Rust 1.100.1 for development and releases, PyO3 0.30 and rand 0.10.
+- Asynchronous Python client for the Chaturbate Events API, supporting
+  Python 3.11 and later.
+- Rust-backed HTTP transport with connection pooling and non-blocking I/O.
+- Automatic production and testbed detection from the complete Events API URL.
+- Configuration through constructor arguments or environment variables.
+- Continuous event streaming through asynchronous iteration and individual
+  batch retrieval through `EventClient.poll()`.
+- Automatic pagination using server-provided continuation URLs.
+- Typed Pydantic models for all twelve known event types, with forward-compatible
+  handling of unknown events.
+- Optional event routing with type-specific and catch-all asynchronous handlers.
+- Configurable timeouts, exponential backoff, jitter and automatic retries
+  for transient request failures.
+- Server-directed cooldowns through `Retry-After` support.
+- Configurable resource limits for response sizes, event counts, URL lengths
+  and retry delays.
+- Dedicated exception hierarchy for configuration, authentication,
+  authorization, rate limiting, network, server and validation errors.
+- Credential-safe error messages and privacy-conscious event representations.
+- Automatic validation of continuation URLs against the original feed.
+- Asynchronous context manager support and cancellation-safe resource cleanup.
+- Inline type annotations, native extension stubs and `py.typed` support.
+- Prebuilt ABI3 wheels for supported Linux, macOS and Windows platforms.
+- API reference documentation and runnable usage examples.
