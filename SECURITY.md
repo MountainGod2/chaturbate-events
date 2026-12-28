@@ -1,21 +1,33 @@
-# Security
+# Security policy
 
-Report vulnerabilities privately using GitHub private vulnerability reporting.
-If it is unavailable, ask a maintainer for a private channel without posting
-sensitive details. Include a minimal synthetic reproduction and the affected version.
+## Supported versions
 
-Only use URLs supplied by your own account. Store the full URL as a secret.
-Revoke any exposed token in account settings and generate a replacement.
-Avoid traceback tools that capture local variables or request data. Never
-share screenshots containing the URL or private event data.
+Security fixes target the latest published release. Upgrade to the latest
+version when a fix becomes available. Older versions may receive backports
+at the maintainers' discretion. Before the first release, fixes land on
+`main`.
+
+## Report a vulnerability
+
+[Submit a private vulnerability report](https://github.com/MountainGod2/chaturbate-events/security/advisories/new).
+If private reporting is unavailable, request a private channel from a
+maintainer without posting details publicly.
+
+Include the affected package version or commit, Python version, operating
+system, impact and a minimal reproduction with synthetic data. Never include
+real feed URLs, tokens, private messages or identifying information.
+Keep reports out of public issues, discussions and pull requests.
+
+## Exposed credentials
+
+The complete feed URL grants account access to events. Revoke a leaked token
+in account settings and generate a replacement. Avoid diagnostics that capture
+request URLs or local variables. Review the [consumer safeguards](docs/security.md).
 
 ## Maintainer response
 
-The project is pre-release. Security fixes currently target the main branch.
-Acknowledge reports privately, assess impact, prepare regression tests with
-synthetic inputs and coordinate disclosure with affected maintainers. If a
-release is compromised, suspend publishing, review workflow runs and trusted
-publisher settings, revoke exposed credentials and coordinate with PyPI.
-
-See [consumer safeguards](docs/security.md) and the
+Acknowledge reports privately, assess impact, add regression tests with
+synthetic data and coordinate disclosure. For a compromised release, suspend
+publication, review workflow runs and trusted publisher settings, revoke
+exposed credentials and coordinate with PyPI. Follow the
 [repository protection checklist](CONTRIBUTING.md#repository-protections).

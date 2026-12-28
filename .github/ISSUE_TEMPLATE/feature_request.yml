@@ -1,13 +1,25 @@
 name: Feature request
-description: Describe the use case and proposed Python API.
+description: Propose a change to the Python client.
 body:
   - type: markdown
     attributes:
       value: Never include credentials, feed URLs or private messages.
   - type: textarea
-    id: details
+    id: use-case
     attributes:
-      label: Details
-      description: Describe the use case and proposed Python API.
+      label: Use case
+      description: What are you trying to do and what is missing today?
     validations:
       required: true
+  - type: textarea
+    id: proposed-api
+    attributes:
+      label: Proposed behavior or Python API
+      description: Show how your program would use the feature with synthetic data.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe any workarounds or compatibility concerns.
