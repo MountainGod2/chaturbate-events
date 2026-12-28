@@ -72,8 +72,9 @@ for users upgrading from the last stable version.
 
 ### Prepare locally
 
-Check the [repository protections](#repository-protections) before the first
-release. From the repository root, preview the chosen version and notes.
+Complete [repository protections](#repository-protections) and the
+[first publication checklist](#first-publication) before the first tag.
+From the repository root, preview the chosen version and notes.
 
 ```bash
 uv run scripts/release.py prepare 0.1.0 --dry-run
@@ -115,7 +116,7 @@ git push origin refs/tags/v0.1.0
 
 The workflow checks ancestry, tag, versions and changelog before building.
 Review the verified artifacts in Actions before approving the pypi environment.
-Only the PyPI job can request a publishing identity. Once it succeeds, a
+Within the release workflow, only the PyPI job can request a publishing identity. Once it succeeds, a
 separate job uses the existing tag and extracted notes to create the GitHub
 release. Only that job receives repository write access. It never checks out
 the project or executes the Markdown.
@@ -127,35 +128,6 @@ from the tagged checkout with `uv run scripts/release.py check --tag v0.1.0
 --notes notes.md` and create the GitHub release against that existing tag.
 Do not repeat a successful PyPI upload. Verify both public listings and
 install the exact published version in a fresh environment.
-
-## Repository protections
-
-Complete these steps on GitHub before the first tag. The workflow checks
-commit ancestry. Review enforcement depends on repository rules.
-
-1. Give @MountainGod2 write access and verify GitHub recognizes the entries
-   in .github/CODEOWNERS. Protect main against deletion and force pushes.
-   Require CI, security policy checks and reviewed pull requests. Require
-   code-owner approval when an independent eligible reviewer is available.
-   A sole maintainer cannot approve their own PR. Arrange a second trusted
-   reviewer before enforcing a rule that would lock out the maintainer.
-2. Restrict creation of v* tags to release maintainers and block tag updates
-   and deletion. Set Actions permissions to read-only by default and limit
-   allowed actions. Enable two-factor authentication for maintainers.
-3. Restrict the pypi environment to release tags. Require an independent
-   reviewer where available and restrict administrator bypass. Bind the
-   PyPI publisher to this exact environment, repository and release.yml.
-   Check the target commit and verified artifact before approving. Never
-   run arbitrary project code in the OIDC publishing job.
-4. Enable private reporting, dependency graph, Dependabot alerts, secret
-   scanning, push protection and code scanning where supported. Use the
-   included CodeQL advanced workflow instead of simultaneous default setup.
-   Review Python, Rust and Actions alerts. Enable Renovate. Run Scorecard
-   manually on the public repository when desired. Its report stays in
-   Actions artifacts. It does not publish a public score.
-5. Set repository URLs in package metadata once the actual remote is known.
-   Confirm all expected runner labels and protections in the hosted repository.
-   Check these controls after any transfer or repository rename.
 
 ## Local security checks
 
@@ -212,3 +184,49 @@ Pytest applies a 30-second deadline to each test. The integration suite uses
 a local TLS server and needs no account. See [fixture guidance](tests/fixtures/README.md)
 before adding responses. Run `uv run --locked pytest tests/test_distributions.py`
 to exercise the verifier with synthetic archives.
+
+## Repository protections
+
+Complete these steps on GitHub before the first tag. The workflow checks
+commit ancestry. Review enforcement depends on repository rules.
+
+1. Give @MountainGod2 write access and verify GitHub recognizes the entries
+   in .github/CODEOWNERS. Protect main against deletion and force pushes.
+   Require CI, security policy checks and reviewed pull requests. Require
+   code-owner approval when an independent eligible reviewer is available.
+   A sole maintainer cannot approve their own PR. Arrange a second trusted
+   reviewer before enforcing a rule that would lock out the maintainer.
+2. Restrict creation of v* tags to release maintainers and block tag updates
+   and deletion. Set Actions permissions to read-only by default and limit
+   allowed actions. Enable two-factor authentication for maintainers.
+3. Restrict the pypi environment to release tags. Require an independent
+   reviewer where available and restrict administrator bypass. Bind the
+   PyPI publisher to this exact environment, repository and release.yml.
+   Check the target commit and verified artifact before approving. Never
+   run arbitrary project code in the OIDC publishing job.
+4. Enable private reporting, dependency graph, Dependabot alerts, secret
+   scanning, push protection and code scanning where supported. Use the
+   included CodeQL advanced workflow instead of simultaneous default setup.
+   Review Python, Rust and Actions alerts. Enable Renovate. Run Scorecard
+   manually on the public repository when desired. Its report stays in
+   Actions artifacts. It does not publish a public score.
+5. Confirm the URLs in pyproject.toml, zensical.toml, README.md and SECURITY.md
+   match the repository. Use the public description from pyproject.toml and
+   consider the topics `python`, `rust`, `asyncio`, `pyo3`, `chaturbate` and `events-api`.
+   Confirm all expected runner labels and protections in the hosted repository.
+   Check these controls after any transfer or repository rename.
+
+## First publication
+
+- In Settings → Pages, select **GitHub Actions**. Restrict the
+  `github-pages` environment to `main`. Run the Documentation workflow
+  on `main` and check the [published guide](https://mountaingod2.github.io/chaturbate-events/)
+  before tagging. The deployment job requests a separate identity for Pages.
+  This site tracks `main` and may include unreleased changes.
+- In PyPI, configure a pending Trusted Publisher for `chaturbate-events`
+  with owner `MountainGod2`, repository `chaturbate-events`, workflow
+  `release.yml` and environment `pypi`. Confirm the project name is available.
+- Preview the changelog and check links in the built package description.
+  The PyPI install commands and dynamic badges become usable after publication.
+- Follow the [release process](#release-process). Once published, check
+  the PyPI page, badges, documentation links and installation in a clean project.
