@@ -1,21 +1,43 @@
 # chaturbate-events
 
-An unofficial, typed asyncio client for the Chaturbate Events API. Stream
-events or poll one batch at a time. Compatible wheels include the compiled
-Rust transport. Standard CPython 3.11 or later is required.
+[![PyPI](https://img.shields.io/pypi/v/chaturbate-events)](https://pypi.org/project/chaturbate-events/)
+[![Python](https://img.shields.io/pypi/pyversions/chaturbate-events)](https://pypi.org/project/chaturbate-events/)
+[![CI](https://github.com/MountainGod2/chaturbate-events/actions/workflows/ci.yml/badge.svg)](https://github.com/MountainGod2/chaturbate-events/actions/workflows/ci.yml)
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://mountaingod2.github.io/chaturbate-events/)
+[![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/MountainGod2/chaturbate-events/blob/main/LICENSE)
 
-## Install
+An unofficial asyncio client for the Chaturbate Events API. Read typed events
+one at a time, poll a batch or route events to async functions. A Rust HTTP
+transport handles connection pooling, pagination, request pacing and retries.
 
-For this unreleased version, install rustup and uv, then run
-`uv sync --locked` from the checkout. To use the checkout in another project,
-run `uv add /path/to/chaturbate-events` there. See the
-[development guide](CONTRIBUTING.md) for build and test instructions.
+## Installation
+
+Use standard CPython 3.11 or later. To try the client before its first
+PyPI release, install [Rust](https://rustup.rs/) and run `uv sync --locked`
+from the checkout. You can also run `uv add /path/to/chaturbate-events`
+from another uv project.
+
+For a published release, run
+
+```bash
+uv add chaturbate-events
+```
+
+With pip, run
+
+```bash
+python -m pip install chaturbate-events
+```
+
+Compatible wheels include the native extension. Building from source requires
+Rust 1.91.1 or later. See the [installation guide](https://mountaingod2.github.io/chaturbate-events/installation/)
+for platform support and troubleshooting.
 
 ## Quickstart
 
-Create a token with the Events API scope. Copy the **complete URL** from
-account settings. Both production and testbed URLs work automatically.
-In Bash, enter the secret without putting it in command history.
+Create a token with the [Events API scope](https://chaturbate.com/statsapi/authtoken/)
+and copy the complete feed URL from your account. The URL contains a secret.
+In Bash, enter it without saving it in your command history.
 
 ```bash
 read -rs -p "Full Events API URL: " CB_EVENTS_URL
@@ -23,56 +45,50 @@ echo
 export CB_EVENTS_URL
 ```
 
-Run `uv run --locked examples/streaming.py` from the checkout to start listening,
-or use the client in your own program.
+Save this as `listen.py`. It prints only the event category and stops if the
+client exhausts its retry budget or encounters a permanent error.
 
 ```python
 import asyncio
 
-from chaturbate_events import EventClient
+from chaturbate_events import ChaturbateEventsError, EventClient
 
 
 async def main() -> None:
-    async with EventClient.from_env() as client:
-        async for event in client:
-            print(event.public_dump())
+    try:
+        async with EventClient.from_env() as client:
+            async for event in client:
+                print(event.public_dump())
+    except ChaturbateEventsError as error:
+        raise SystemExit(f"Feed stopped ({type(error).__name__})") from None
 
 
 if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-You can also pass the URL directly. This example respects anonymous tips.
+Run `uv run listen.py` or `python listen.py`. A quiet room may produce no
+output. Press Ctrl+C to stop.
 
-```python
-import asyncio
-import os
+## Configuration
 
-from chaturbate_events import EventClient, TipEvent
+`EventClient.from_env()` reads `CB_EVENTS_URL` and optional `CB_TIMEOUT`
+(default 10 seconds, range 0–90). You can also pass the full URL directly
+to `EventClient(url, timeout=30)`. The hostname determines the environment.
+Check `client.is_testbed` to confirm it.
 
+Use one reader per client. To read a single batch, call `await client.poll()`.
+An empty list means the wait ended without events.
 
-async def main() -> None:
-    feed_url = os.environ["CB_EVENTS_URL"]
-    async with EventClient(feed_url, timeout=30) as client:
-        async for event in client:
-            if isinstance(event, TipEvent):
-                print(f"{event.display_name} tipped {event.tip.tokens} tokens")
+## Handle tips
 
-
-if __name__ == "__main__":
-    asyncio.run(main())
-```
-
-Use `client.is_testbed` to inspect the inferred environment. A separate
-username, token or environment switch is unnecessary. Set `CB_TIMEOUT` to
-adjust the initial server wait with `from_env()`. The default is 10 seconds.
-
-## Register handlers
+Each known event has its own class. The router calls matching handlers in
+registration order. Use `display_name` to respect anonymous tips.
 
 ```python
 import asyncio
 
-from chaturbate_events import EventClient, EventRouter, FollowEvent, TipEvent
+from chaturbate_events import EventClient, EventRouter, TipEvent
 
 router = EventRouter()
 
@@ -80,11 +96,6 @@ router = EventRouter()
 @router.on(TipEvent)
 async def handle_tip(event: TipEvent) -> None:
     print(f"{event.display_name} tipped {event.tip.tokens} tokens")
-
-
-@router.on(FollowEvent)
-async def handle_follow(event: FollowEvent) -> None:
-    print(f"{event.user.username} followed")
 
 
 async def main() -> None:
@@ -96,18 +107,33 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-## Documentation
+## Error handling
 
-- [Configuration and timeouts](docs/configuration.md)
-- [Event classes and pagination](docs/events.md)
-- [Routing](docs/routing.md)
-- [Retry policy and exceptions](docs/error-handling.md)
-- [Streaming](examples/streaming.py), [polling](examples/polling.py),
-  [routing](examples/routing.py) and [error handling](examples/error_handling.py)
-- [Development, API documentation and releases](CONTRIBUTING.md)
-- [Changelog](CHANGELOG.md)
-- [Security and privacy](docs/security.md)
-- [Report a vulnerability](SECURITY.md)
+Catch `AuthenticationError` to replace a rejected credential or
+`AuthorizationError` to check token permissions. For `RateLimitError`,
+check `retry_after` before trying again. The client already retries transient
+GET failures. Avoid wrapping it in an immediate retry loop.
 
-The URL grants access to private messages and tip information. Keep it
-server-side, out of logs and out of source control. MIT licensed.
+## Documentation and examples
+
+- [Getting started](https://mountaingod2.github.io/chaturbate-events/getting-started/) and [API reference](https://mountaingod2.github.io/chaturbate-events/api/client/)
+- [Configuration](https://mountaingod2.github.io/chaturbate-events/configuration/), [events](https://mountaingod2.github.io/chaturbate-events/events/) and [routing](https://mountaingod2.github.io/chaturbate-events/routing/)
+- [Exceptions and recovery](https://mountaingod2.github.io/chaturbate-events/error-handling/)
+- [Examples](https://github.com/MountainGod2/chaturbate-events/tree/main/examples) and [changelog](https://github.com/MountainGod2/chaturbate-events/blob/main/CHANGELOG.md)
+
+Already using [cb-events](https://pypi.org/project/cb-events/)? This is a separate
+package with class-based routing. See the [migration guide](https://mountaingod2.github.io/chaturbate-events/migration/)
+before switching.
+
+## Contributing
+
+See the [contributor guide](https://github.com/MountainGod2/chaturbate-events/blob/main/CONTRIBUTING.md)
+for local setup, testing and releases.
+
+## Security and license
+
+Keep feed and continuation URLs private. Never paste them into logs, issues
+or screenshots. Read the [privacy guide](https://mountaingod2.github.io/chaturbate-events/security/)
+and [report vulnerabilities privately](https://github.com/MountainGod2/chaturbate-events/security/policy).
+
+Released under the [MIT license](https://github.com/MountainGod2/chaturbate-events/blob/main/LICENSE).

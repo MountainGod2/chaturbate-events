@@ -7,6 +7,7 @@ name = "chaturbate-events"
 dynamic = ["version"]
 description = "Typed asyncio client for the Chaturbate Events API with a Rust HTTP backend"
 readme = "README.md"
+keywords = ["chaturbate", "events", "asyncio", "long-polling", "pyo3"]
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -26,6 +27,7 @@ classifiers = [
 ]
 
 [project.urls]
+Documentation = "https://mountaingod2.github.io/chaturbate-events/"
 Homepage = "https://github.com/MountainGod2/chaturbate-events"
 Repository = "https://github.com/MountainGod2/chaturbate-events"
 Issues = "https://github.com/MountainGod2/chaturbate-events/issues"

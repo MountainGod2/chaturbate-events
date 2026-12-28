@@ -4,27 +4,25 @@
 
 ### Added
 
-- Asynchronous Python client for the Chaturbate Events API, supporting
-  Python 3.11 and later.
-- Rust-backed HTTP transport with connection pooling and non-blocking I/O.
-- Automatic production and testbed detection from the complete Events API URL.
-- Configuration through constructor arguments or environment variables.
-- Continuous event streaming through asynchronous iteration and individual
-  batch retrieval through `EventClient.poll()`.
-- Automatic pagination using server-provided continuation URLs.
-- Typed Pydantic models for all twelve known event types, with forward-compatible
-  handling of unknown events.
-- Optional event routing with type-specific and catch-all asynchronous handlers.
-- Configurable timeouts, exponential backoff, jitter and automatic retries
-  for transient request failures.
-- Server-directed cooldowns through `Retry-After` support.
-- Configurable resource limits for response sizes, event counts, URL lengths
-  and retry delays.
-- Dedicated exception hierarchy for configuration, authentication,
-  authorization, rate limiting, network, server and validation errors.
-- Credential-safe error messages and privacy-conscious event representations.
-- Automatic validation of continuation URLs against the original feed.
-- Asynchronous context manager support and cancellation-safe resource cleanup.
-- Inline type annotations, native extension stubs and `py.typed` support.
-- Prebuilt ABI3 wheels for supported Linux, macOS and Windows platforms.
-- API reference documentation and runnable usage examples.
+- Connect to the Chaturbate Events API from Python 3.11 or later with an
+  asynchronous client and a Rust HTTP transport.
+- Pass a complete feed URL directly or load it from the environment. The
+  client selects production or testbed automatically.
+- Stream individual events with `async for` or fetch a batch with
+  `EventClient.poll()`. The client follows validated continuation URLs.
+- Work with typed Pydantic models for all twelve known event types.
+  `UnknownEvent` preserves the payload of new methods.
+- Register asynchronous handlers by event class or handle every event with
+  a single callback. Handlers run sequentially in registration order.
+- Configure timeouts, request retries, exponential backoff and jitter.
+  The client observes server cooldowns within the configured limit.
+- Limit response size, events per page, URL length and server retry delays.
+- Catch specific exceptions for configuration, authentication, authorization,
+  rate limits, network failures, server errors and invalid responses.
+- Keep feed credentials out of error messages. Use `TipEvent.display_name`
+  for anonymous tips and `public_dump()` for category-only output.
+- Manage connections with an asynchronous context manager and cancel
+  pending reads with asyncio.
+- Use inline annotations, native type stubs and a `py.typed` marker.
+- Install prebuilt ABI3 wheels on supported Linux, macOS and Windows targets.
+- Explore the API reference, migration guide and runnable examples.
