@@ -42,7 +42,8 @@ A compatible wheel includes the native transport. Check the
 [platform matrix](compatibility.md) and [files on PyPI](https://pypi.org/project/chaturbate-events/#files)
 for your system. If your installer selects a source archive, maturin builds
 the extension locally. Install Rust 1.91.1 or later with Cargo, a platform
-linker and Python development files.
+linker and Python development files. For builds from `main`, also install
+the [C/C++ tools for AWS-LC](https://aws.github.io/aws-lc-rs/requirements/index.html).
 
 ## Install from a checkout
 

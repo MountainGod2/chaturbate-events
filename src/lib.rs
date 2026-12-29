@@ -51,10 +51,9 @@ impl Transport {
             .timeout(Duration::from_secs(u64::from(timeout) + 15))
             .user_agent(concat!("chaturbate-events/", env!("CARGO_PKG_VERSION")));
         if let Some(pem) = root {
-            builder = builder.add_root_certificate(
-                reqwest::Certificate::from_pem(pem)
-                    .map_err(|_| PyValueError::new_err("Invalid test certificate"))?,
-            );
+            let cert = reqwest::Certificate::from_pem(pem)
+                .map_err(|_| PyValueError::new_err("Invalid test certificate"))?;
+            builder = builder.tls_certs_merge([cert]);
         }
         let client = builder
             .build()
