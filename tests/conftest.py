@@ -76,7 +76,11 @@ async def feed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator
         "chaturbate_events.client.Transport", partial(Transport, root=root.read_bytes())
     )
     service = Feed()
-    server = await asyncio.start_server(service.serve, "127.0.0.1", 0, ssl=context)
+    # A peer may omit TLS close_notify. The default 30s shutdown window
+    # would consume the entire pytest deadline during fixture teardown.
+    server = await asyncio.start_server(
+        service.serve, "127.0.0.1", 0, ssl=context, ssl_shutdown_timeout=1
+    )
     async with server:
         port = server.sockets[0].getsockname()[1]
         service.url = f"https://127.0.0.1:{port}/events/test/secret-key/"
