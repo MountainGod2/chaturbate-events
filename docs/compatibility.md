@@ -6,7 +6,7 @@ The package requires standard CPython 3.11 or later and Pydantic
 `>=2.11,<3`. CI tests Python 3.11 through 3.15 on Linux. A separate job
 checks the minimum Pydantic version on Python 3.11.
 
-The release workflow targets eight wheels with the CPython 3.11 stable ABI
+PyPI provides eight wheels built with the CPython 3.11 stable ABI
 (`cp311-abi3`). A compatible Python version can use the same wheel on the
 same platform. The installer also checks OS and C library compatibility.
 
