@@ -10,7 +10,10 @@ body:
     id: version
     attributes:
       label: chaturbate-events version or commit
-      placeholder: "0.1.0"
+      description: |
+        Run `python -c "from importlib.metadata import version; print(version('chaturbate-events'))"`
+        in the affected environment. In a uv project, prefix the command with
+        `uv run`. For a checkout, include the commit ID.
     validations:
       required: true
   - type: input

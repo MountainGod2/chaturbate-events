@@ -1,7 +1,7 @@
 # Getting started
 
-Follow [Installation](installation.md) to set up a checkout or a published
-release. Run the examples below in the same environment.
+[Install the package](installation.md) and run the examples below in the
+same environment.
 
 ## Listen for events
 

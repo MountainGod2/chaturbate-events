@@ -1,7 +1,8 @@
 # Installation
 
-Use standard CPython 3.11 or later. The distribution name uses a hyphen
-(`chaturbate-events`) and the Python import uses an underscore (`chaturbate_events`).
+Use standard CPython 3.11 or later. Install
+[`chaturbate-events`](https://pypi.org/project/chaturbate-events/) from PyPI
+and import `chaturbate_events` in Python.
 
 ## Install with uv
 
@@ -23,16 +24,25 @@ python -m pip install chaturbate-events
 python -c "from chaturbate_events import EventClient"
 ```
 
-The import check needs no credentials and makes no requests. Continue to
-[Getting started](getting-started.md).
+## Check the installed version
+
+Run this command in your activated environment. In a uv project, prefix
+the command with `uv run`.
+
+```bash
+python -c "from importlib.metadata import version; print(version('chaturbate-events'))"
+```
+
+The import and version checks need no credentials and make no requests to
+the Events API. Continue to [Getting started](getting-started.md).
 
 ## Wheels and source builds
 
-A compatible wheel includes the native transport. See the [platform
-matrix](compatibility.md) to check your system. If your installer selects
-a source archive, you need a Rust toolchain with Cargo, a platform linker
-and Python development files. Rust 1.91.1 is the minimum for 0.1.0.
-The build backend is maturin.
+A compatible wheel includes the native transport. Check the
+[platform matrix](compatibility.md) and [files on PyPI](https://pypi.org/project/chaturbate-events/#files)
+for your system. If your installer selects a source archive, maturin builds
+the extension locally. Install Rust 1.91.1 or later with Cargo, a platform
+linker and Python development files.
 
 ## Install from a checkout
 

@@ -12,7 +12,8 @@ transport handles connection pooling, pagination, request pacing and retries.
 
 ## Installation
 
-Use standard CPython 3.11 or later. In a uv project, run
+Install [`chaturbate-events` from PyPI](https://pypi.org/project/chaturbate-events/)
+with standard CPython 3.11 or later. In a uv project, run
 
 ```bash
 uv add chaturbate-events
@@ -114,7 +115,7 @@ GET failures. Avoid wrapping it in an immediate retry loop.
 - [Getting started](https://mountaingod2.github.io/chaturbate-events/getting-started/) and [API reference](https://mountaingod2.github.io/chaturbate-events/api/client/)
 - [Configuration](https://mountaingod2.github.io/chaturbate-events/configuration/), [events](https://mountaingod2.github.io/chaturbate-events/events/) and [routing](https://mountaingod2.github.io/chaturbate-events/routing/)
 - [Exceptions and recovery](https://mountaingod2.github.io/chaturbate-events/error-handling/)
-- [Examples](https://github.com/MountainGod2/chaturbate-events/tree/main/examples) and [changelog](https://github.com/MountainGod2/chaturbate-events/blob/main/CHANGELOG.md)
+- [Examples](https://github.com/MountainGod2/chaturbate-events/tree/main/examples), [release notes](https://github.com/MountainGod2/chaturbate-events/releases) and [changelog](https://github.com/MountainGod2/chaturbate-events/blob/main/CHANGELOG.md)
 
 Already using [cb-events](https://pypi.org/project/cb-events/)? This is a separate
 package with class-based routing. See the [migration guide](https://mountaingod2.github.io/chaturbate-events/migration/)

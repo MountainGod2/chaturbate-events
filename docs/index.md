@@ -21,5 +21,9 @@ restarts and duplicate events before performing irreversible actions.
 - [Client and limits](api/client.md) and [configuration defaults](configuration.md)
 - [Event models](api/models.md), [router](api/router.md) and [exceptions](api/exceptions.md)
 - [Compatibility](compatibility.md) and [migration from cb-events](migration.md)
-- [Examples](https://github.com/MountainGod2/chaturbate-events/tree/main/examples)
-  and [release notes](https://github.com/MountainGod2/chaturbate-events/blob/main/CHANGELOG.md)
+- [Examples](https://github.com/MountainGod2/chaturbate-events/tree/main/examples),
+  [PyPI project](https://pypi.org/project/chaturbate-events/) and
+  [release notes](https://github.com/MountainGod2/chaturbate-events/releases)
+
+This guide follows the `main` branch. Check the [changelog](https://github.com/MountainGod2/chaturbate-events/blob/main/CHANGELOG.md)
+for changes since the latest release.

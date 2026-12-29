@@ -21,7 +21,10 @@ async def main() -> None:
     except AuthenticationError:
         print("Check the token in the account settings.")
     except RateLimitError as error:
-        print(f"Rate limited. Retry delay in seconds = {error.retry_after}")
+        if error.retry_after is None:
+            print("Rate limited. No retry delay was supplied.")
+        else:
+            print(f"Rate limited. Retry after {error.retry_after} seconds.")
     except ChaturbateEventsError as error:
         print(error)
 
