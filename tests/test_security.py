@@ -1,5 +1,33 @@
+from functools import partial
+
 import pytest
-from chaturbate_events import ConfigurationError, EventClient
+import trustme
+from chaturbate_events import ConfigurationError, EventClient, NetworkError, RetryPolicy
+from chaturbate_events._native import Transport
+from conftest import Feed
+
+
+async def test_untrusted_certificate_blocks_request(
+    feed: Feed, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    feed.page()
+    unrelated_root = trustme.CA().cert_pem.bytes()
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            "chaturbate_events.client.Transport",
+            partial(Transport, root=unrelated_root),
+        )
+        async with EventClient(
+            feed.url, retry_policy=RetryPolicy(max_retries=0)
+        ) as client:
+            with pytest.raises(NetworkError, match="Unable to read event feed"):
+                await client.poll()
+    assert not feed.requests
+
+    # The same server and queued response work with the fixture's trusted root.
+    async with EventClient(feed.url) as client:
+        assert await client.poll() == []
+    assert len(feed.requests) == 1
 
 
 @pytest.mark.parametrize(

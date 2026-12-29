@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- The HTTPS transport now uses reqwest 0.13 with Rustls and platform
+  certificate verification. Source builds require a C/C++ toolchain for AWS-LC.
+
 ## 0.1.0 - 2026-12-29
 
 ### Added

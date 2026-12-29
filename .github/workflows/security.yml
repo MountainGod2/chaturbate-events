@@ -32,3 +32,16 @@ jobs:
       - run: uvx zizmor==1.33.1 --offline --min-severity medium .github/workflows
       - run: uv run scripts/audit_python.py
       - run: '"$RUNNER_TEMP/scanners/cargo-deny" --locked check'
+      - name: Keep the wasm32 license exception out of native releases
+        shell: bash
+        run: |
+          cargo tree --locked --edges normal,build --prefix none \
+            --target x86_64-unknown-linux-gnu --target aarch64-unknown-linux-gnu \
+            --target x86_64-unknown-linux-musl --target aarch64-unknown-linux-musl \
+            --target x86_64-apple-darwin --target aarch64-apple-darwin \
+            --target x86_64-pc-windows-msvc --target aarch64-pc-windows-msvc \
+            > "$RUNNER_TEMP/native-dependencies.txt"
+          if grep '^webpki-root-certs ' "$RUNNER_TEMP/native-dependencies.txt"; then
+            echo "::error::Review the certificate data license before shipping it."
+            exit 1
+          fi
