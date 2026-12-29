@@ -46,13 +46,25 @@ def test_source_traversal(tmp_path: Path) -> None:
     assert not (tmp_path / "outside").exists()
 
 
-def wheel(tmp_path: Path, *, tamper: bool = False, extra: bool = False) -> Path:
-    tag = "cp311-abi3-manylinux_2_28_x86_64"
+def wheel(
+    tmp_path: Path,
+    *,
+    platform: str = "manylinux_2_28_x86_64",
+    runtime: str | None = None,
+    libraries: tuple[str, ...] = (),
+    tamper: bool = False,
+    extra: bool = False,
+) -> Path:
+    tag = f"cp311-abi3-{platform}"
     path = tmp_path / f"{verify.STEM}-{tag}.whl"
     info = verify.INFO
     extension = "chaturbate_events/_native.abi3.so"
     files = {name: source.read_bytes() for name, source in verify.PYTHON_FILES.items()}
     files[extension] = b"synthetic"
+    if runtime:
+        files[extension] += b"\0" + runtime.encode() + b"\0"
+    for name in libraries:
+        files[f"chaturbate_events.libs/{name}"] = b"runtime"
     files[f"{info}/METADATA"] = metadata()
     files[f"{info}/WHEEL"] = f"Tag: {tag}\n".encode()
     files[f"{info}/licenses/LICENSE"] = (verify.ROOT / "LICENSE").read_bytes()
@@ -79,6 +91,62 @@ def wheel(tmp_path: Path, *, tamper: bool = False, extra: bool = False) -> Path:
 def test_wheel_is_checked_without_import(tmp_path: Path) -> None:
     target, _ = verify.read_wheel(wheel(tmp_path))
     assert target == "manylinux_x86_64"
+
+
+@pytest.mark.parametrize("arch", ["aarch64", "x86_64"])
+def test_musllinux_bundled_runtime(tmp_path: Path, arch: str) -> None:
+    library = "libgcc_s-0bf60adc.so.1"
+    path = wheel(
+        tmp_path,
+        platform=f"musllinux_1_2_{arch}",
+        runtime=library,
+        libraries=(library,),
+    )
+    target, files = verify.read_wheel(path)
+    assert target == f"musllinux_{arch}"
+    assert files[f"chaturbate_events.libs/{library}"] == b"runtime"
+
+
+@pytest.mark.parametrize(
+    ("platform", "libraries"),
+    [
+        ("manylinux_2_28_x86_64", ("libgcc_s-0bf60adc.so.1",)),
+        ("musllinux_1_2_aarch64", ("libother-0bf60adc.so.1",)),
+        ("musllinux_1_2_aarch64", ("libgcc_s-0bf60adc.so.1.py",)),
+        ("musllinux_1_2_aarch64", ("../libgcc_s-0bf60adc.so.1",)),
+        ("musllinux_1_2_aarch64", ("libgcc_s-0bf60adc.so.1", "libgcc_s-f685abf1.so.1")),
+    ],
+)
+def test_unexpected_bundled_libraries(
+    tmp_path: Path, platform: str, libraries: tuple[str, ...]
+) -> None:
+    path = wheel(tmp_path, platform=platform, runtime=libraries[0], libraries=libraries)
+    with pytest.raises(ValueError, match="Unexpected or missing"):
+        verify.read_wheel(path)
+
+
+@pytest.mark.parametrize("libraries", [(), ("libgcc_s-f685abf1.so.1",)])
+def test_missing_or_mismatched_runtime(
+    tmp_path: Path, libraries: tuple[str, ...]
+) -> None:
+    path = wheel(
+        tmp_path,
+        platform="musllinux_1_2_aarch64",
+        runtime="libgcc_s-0bf60adc.so.1",
+        libraries=libraries,
+    )
+    with pytest.raises(ValueError, match="missing runtime"):
+        verify.read_wheel(path)
+
+
+def test_unreferenced_runtime(tmp_path: Path) -> None:
+    path = wheel(
+        tmp_path,
+        platform="musllinux_1_2_aarch64",
+        libraries=("libgcc_s-0bf60adc.so.1",),
+    )
+    with pytest.raises(ValueError, match="Unexpected or missing"):
+        verify.read_wheel(path)
 
 
 def test_tampered_extension(tmp_path: Path) -> None:

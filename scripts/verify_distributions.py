@@ -155,11 +155,10 @@ def read_wheel(path: Path, *, local: bool = False) -> tuple[str, dict[str, bytes
     with zipfile.ZipFile(path) as wheel:
         entries = wheel.infolist()
         names = set(wheel.namelist())
+        extras = names - required - {INFO + "/sboms/chaturbate-events.cyclonedx.json"}
         require(
-            len(names) == len(entries)
-            and required <= names
-            and names - required <= {INFO + "/sboms/chaturbate-events.cyclonedx.json"},
-            "Unexpected or missing wheel entries",
+            len(names) == len(entries) and required <= names and len(extras) <= 1,
+            f"Unexpected or missing wheel entries in {path.name}",
         )
         require(sum(e.file_size for e in entries) <= SIZE_LIMIT, "Oversized wheel")
         require(
@@ -167,6 +166,16 @@ def read_wheel(path: Path, *, local: bool = False) -> tuple[str, dict[str, bytes
             "Wheel contains links",
         )
         files = {e.filename: wheel.read(e) for e in entries}
+    # Maturin repairs musllinux wheels by bundling the renamed GCC runtime.
+    if target.startswith("musllinux_"):
+        runtime = re.search(rb"(libgcc_s-[0-9a-f]{8}\.so\.1)\x00", files[extension])
+        if runtime:
+            name = "chaturbate_events.libs/" + runtime[1].decode("ascii")
+            require(
+                bool(files.get(name)), f"Unexpected or missing runtime in {path.name}"
+            )
+            extras.remove(name)
+    require(not extras, f"Unexpected or missing wheel entries in {path.name}")
     for key, source in PYTHON_FILES.items():
         require(files[key] == source.read_bytes(), "Wheel source differs from checkout")
     require(
