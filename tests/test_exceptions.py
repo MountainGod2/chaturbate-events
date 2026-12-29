@@ -40,3 +40,28 @@ async def test_unavailable(feed: Feed) -> None:
     ) as client:
         with pytest.raises(NetworkError):
             await client.poll()
+
+
+async def test_timeout_releases_reader_for_next_poll() -> None:
+    from unittest.mock import AsyncMock, patch
+
+    from chaturbate_events import RequestTimeoutError
+
+    with patch("chaturbate_events.client.Transport") as transport:
+        transport.return_value.fetch = AsyncMock(
+            side_effect=[TimeoutError(), (200, None, b'{"events":[],"nextUrl":"test"}')]
+        )
+        async with EventClient("synthetic") as client:
+            with pytest.raises(RequestTimeoutError):
+                await client.poll()
+            assert await client.poll() == []
+
+
+def test_https_initialization_error() -> None:
+    from unittest.mock import patch
+
+    with (
+        patch("chaturbate_events.client.Transport", side_effect=OSError()),
+        pytest.raises(NetworkError, match="HTTPS initialization failed"),
+    ):
+        EventClient("synthetic")

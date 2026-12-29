@@ -72,3 +72,32 @@ async def test_chunk_exceeds_limit_before_end_of_stream(feed: Feed) -> None:
         feed.page()
         assert await client.poll() == []
     assert feed.requests[0] == feed.requests[1]
+
+
+async def test_exact_response_limit_is_inclusive(feed: Feed) -> None:
+    feed.page()
+    limit = len(feed.responses[0][1])
+    async with EventClient(
+        feed.url, limits=ResourceLimits(max_response_bytes=limit)
+    ) as client:
+        assert await client.poll() == []
+
+
+async def test_initial_url_limit_counts_utf8_bytes(feed: Feed) -> None:
+    url = feed.url + "?i=é"
+    with pytest.raises(ConfigurationError):
+        EventClient(url, limits=ResourceLimits(max_url_bytes=len(url)))
+    EventClient(url, limits=ResourceLimits(max_url_bytes=len(url.encode())))
+
+
+async def test_continuation_limit_counts_utf8_bytes(feed: Feed) -> None:
+    feed.page(cursor="é")
+    feed.page()
+    limit = len(feed.url + "?i=é&timeout=0")
+    async with EventClient(
+        feed.url, limits=ResourceLimits(max_url_bytes=limit)
+    ) as client:
+        with pytest.raises(PaginationError):
+            await client.poll()
+        assert await client.poll() == []
+    assert feed.requests[0] == feed.requests[1]

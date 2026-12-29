@@ -1,27 +1,13 @@
-# chaturbate-events
+# Getting started
 
-An unofficial, typed asyncio client for the Chaturbate Events API. Stream
-events or poll one batch at a time. Compatible wheels include the compiled
-Rust transport. Standard CPython 3.11 or later is required.
+Follow [Installation](installation.md) to set up a checkout or a published
+release. Run the examples below in the same environment.
 
-## Install
+## Listen for events
 
-For this unreleased version, install Rust and uv, then run the following
-from the repository root.
-
-```bash
-uv sync --locked
-```
-
-To use the checkout in another project, run `uv add /path/to/chaturbate-events`
-from that project. Once published, use `uv add chaturbate-events` or
-`python -m pip install chaturbate-events`.
-
-## Quickstart
-
-Create a token with the Events API scope. Copy the **complete URL** from
-account settings. Both production and testbed URLs work automatically.
-In Bash, enter the secret without putting it in command history.
+Create a token with the [Events API scope](https://chaturbate.com/statsapi/authtoken/)
+and copy the complete feed URL from your account. The URL contains a secret.
+In Bash, enter it without saving it in your command history.
 
 ```bash
 read -rs -p "Full Events API URL: " CB_EVENTS_URL
@@ -29,26 +15,58 @@ echo
 export CB_EVENTS_URL
 ```
 
-Run `uv run --locked examples/streaming.py` from the checkout to start listening,
-or use the client in your own program.
+Save this as `listen.py`. It prints only the event category and stops if the
+client exhausts its retry budget or encounters a permanent error.
 
 ```python
 import asyncio
 
-from chaturbate_events import EventClient
+from chaturbate_events import ChaturbateEventsError, EventClient
 
 
 async def main() -> None:
-    async with EventClient.from_env() as client:
-        async for event in client:
-            print(event.method, event.id)
+    try:
+        async with EventClient.from_env() as client:
+            async for event in client:
+                print(event.public_dump())
+    except ChaturbateEventsError as error:
+        raise SystemExit(f"Feed stopped ({type(error).__name__})") from None
 
 
 if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-You can also pass the URL directly. This example respects anonymous tips.
+Run `uv run listen.py` or `python listen.py`. A quiet room may produce no
+output. Press Ctrl+C to stop.
+
+## Poll one batch
+
+To check the connection without waiting indefinitely, save this as `poll.py`
+and run `uv run poll.py` or `python poll.py` in the same environment.
+
+```python
+import asyncio
+import os
+
+from chaturbate_events import EventClient
+
+
+async def main() -> None:
+    async with EventClient(os.environ["CB_EVENTS_URL"], timeout=5) as client:
+        events = await client.poll()
+        print(f"Received {len(events)} events")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+A successful request may return zero events. If the request fails, see
+[Error handling](error-handling.md). Use [routing](routing.md) to process
+particular types and [configuration](configuration.md) to set limits.
+
+## Handle tips
 
 ```python
 import asyncio

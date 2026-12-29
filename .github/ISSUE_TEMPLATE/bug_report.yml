@@ -1,13 +1,43 @@
 name: Bug report
-description: Describe the failure, reproduction steps and Python and OS versions.
+description: Report a reproducible problem with the Python client.
 body:
   - type: markdown
     attributes:
-      value: Never include credentials, feed URLs or private messages.
-  - type: textarea
-    id: details
+      value: |
+        Use synthetic inputs. Never share feed URLs, tokens, real event payloads or private messages.
+        [Report vulnerabilities privately](https://github.com/MountainGod2/chaturbate-events/security/advisories/new).
+  - type: input
+    id: version
     attributes:
-      label: Details
-      description: Describe the failure, reproduction steps and Python and OS versions.
+      label: chaturbate-events version or commit
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python implementation and version
+      placeholder: CPython 3.12.10
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and architecture
+      placeholder: Ubuntu 24.04 x86-64
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include installation steps and a short example with synthetic data.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: Remove sensitive values from any error output before posting.
     validations:
       required: true

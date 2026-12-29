@@ -99,3 +99,22 @@ async def test_cancel_during_retry(feed: Feed) -> None:
         feed.page()
         assert await client.poll() == []
     assert feed.requests[0] == feed.requests[1]
+
+
+async def test_poll_returns_independent_batches(feed: Feed) -> None:
+    feed.page(TIP)
+    feed.page(TIP)
+    async with EventClient(feed.url) as client:
+        first = await client.poll()
+        second = await client.poll()
+        second.clear()
+    assert len(first) == 1
+    assert isinstance(first[0], TipEvent)
+
+
+async def test_initial_timeout_preserves_opaque_query(feed: Feed) -> None:
+    query = "timeout=3&i=a%2Fb+c%26d&flag&timeout=4"
+    feed.page()
+    async with EventClient(feed.url + "?" + query, timeout=10) as client:
+        assert await client.poll() == []
+    assert feed.requests[0].split("?")[1] == "i=a%2Fb+c%26d&flag&timeout=10"

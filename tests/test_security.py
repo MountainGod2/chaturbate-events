@@ -24,3 +24,14 @@ def test_invalid_url(url: str) -> None:
 def test_repr() -> None:
     client = EventClient("https://eventsapi.chaturbate.com/events/u/secret-key/")
     assert "secret-key" not in repr(client)
+
+
+@pytest.mark.parametrize("segment", ["a%2Fb", "a%2fb", "a%5Cb", "a%5cb"])
+def test_encoded_path_separators(segment: str) -> None:
+    with pytest.raises(ConfigurationError):
+        EventClient(f"https://eventsapi.chaturbate.com/events/{segment}/t/")
+
+
+def test_empty_userinfo() -> None:
+    with pytest.raises(ConfigurationError):
+        EventClient("https://@eventsapi.chaturbate.com/events/u/t/")

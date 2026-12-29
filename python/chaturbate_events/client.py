@@ -108,18 +108,18 @@ class EventClient:
 
     async def __anext__(self) -> Event:
         while not self._pending:
-            await self._read()
+            self._pending.extend(await self._read())
         return self._pending.popleft()
 
     async def poll(self) -> list[Event]:
         """Return the buffered remainder or fetch one page, possibly empty."""
         if not self._pending:
-            await self._read()
+            return await self._read()
         events = list(self._pending)
         self._pending.clear()
         return events
 
-    async def _read(self) -> None:
+    async def _read(self) -> list[Event]:
         transport = self._check_open()
         if self._busy:
             raise ConcurrentReadError("Only one reader is allowed per client")
@@ -143,12 +143,12 @@ class EventClient:
                 raise ResponseValidationError(
                     "Invalid feed response or event count limit exceeded"
                 )
-            if len(
-                page.next_url.encode("utf-8")
-            ) > self._limits.max_url_bytes or not transport.advance(page.next_url):
+            if not _fits_url_budget(
+                page.next_url, self._limits
+            ) or not transport.advance(page.next_url):
                 del page
                 raise PaginationError("Unexpected continuation URL")
-            self._pending.extend(page.events)
+            return page.events
         finally:
             self._busy = False
 
@@ -180,14 +180,19 @@ def _validate_options(
         raise ConfigurationError("Expected a RetryPolicy")
 
 
+def _fits_url_budget(url: str, limits: ResourceLimits) -> bool:
+    # Bound the temporary encoding even for an oversized continuation.
+    limit = limits.max_url_bytes
+    return len(url) <= limit and (
+        url.isascii() or len(url.encode("utf-8", "surrogatepass")) <= limit
+    )
+
+
 def _create_transport(
     url: str, timeout: int, policy: RetryPolicy, limits: ResourceLimits
 ) -> Transport:
     try:
-        if (
-            not isinstance(url, str)
-            or len(url.encode("utf-8", "surrogatepass")) > limits.max_url_bytes
-        ):
+        if not isinstance(url, str) or not _fits_url_budget(url, limits):
             raise ConfigurationError("Expected a complete Events API URL")
         try:
             return Transport(

@@ -10,7 +10,8 @@ a test fixture or a support ticket.
 
 Use a secret manager or a private environment file outside the repository.
 Restrict access to the account running the application. For example, load a
-local development file with `uv run --env-file /path/to/private.env examples/streaming.py`.
+private file for the [quickstart](getting-started.md) with
+`uv run --env-file /path/to/private.env listen.py`.
 Never enable logging of environment variables, request URLs, captured stack
 locals, serialized models or HTTP bodies in error reporting.
 

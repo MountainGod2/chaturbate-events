@@ -1,9 +1,12 @@
 # Routing
 
-Register async functions with on(EventClass) or on_any(). Matching handlers
+Register async functions with `on(EventClass)` or `on_any()`. Matching handlers
 run sequentially in registration order. An ordinary failure logs its handler
 index and exception type and the next handler runs. Cancellation propagates.
-Use dispatch to route one event or run to consume an async iterable.
+Use `dispatch()` to route one event or `run()` to consume an async iterable.
+A handler registered during dispatch starts receiving matching events on
+the next dispatch. The current event keeps its original handler list.
+See the [router reference](api/router.md).
 
 ```python
 import asyncio

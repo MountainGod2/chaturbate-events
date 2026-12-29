@@ -22,7 +22,9 @@ impl Retry {
 }
 
 pub fn retry_after(raw: &str) -> Option<Duration> {
-    if let Ok(seconds) = raw.parse::<u64>() {
+    if !raw.is_empty() && raw.bytes().all(|byte| byte.is_ascii_digit()) {
+        // A valid delay beyond u64 exceeds every supported cooldown budget.
+        let seconds = raw.parse().unwrap_or(u64::MAX);
         return Some(Duration::from_secs(seconds));
     }
     Some(

@@ -1,14 +1,19 @@
 [project]
 site_name = "chaturbate-events"
+site_url = "https://mountaingod2.github.io/chaturbate-events/"
+repo_url = "https://github.com/MountainGod2/chaturbate-events"
 site_description = "A typed asyncio client for the Chaturbate Events API"
 nav = [
     { "Overview" = "index.md" },
+    { "Installation" = "installation.md" },
     { "Getting started" = "getting-started.md" },
     { "Configuration" = "configuration.md" },
     { "Events" = "events.md" },
     { "Routing" = "routing.md" },
     { "Error handling" = "error-handling.md" },
     { "Security and privacy" = "security.md" },
+    { "Compatibility" = "compatibility.md" },
+    { "Migration" = "migration.md" },
     { "API" = [
         { "Client" = "api/client.md" },
         { "Models" = "api/models.md" },

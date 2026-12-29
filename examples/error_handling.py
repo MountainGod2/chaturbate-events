@@ -17,7 +17,7 @@ async def main() -> None:
             retry_policy=RetryPolicy(max_retries=2)
         ) as client:
             async for event in client:
-                print(event.method)
+                print(event.public_dump())
     except AuthenticationError:
         print("Check the token in the account settings.")
     except RateLimitError as error:

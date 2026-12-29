@@ -34,3 +34,13 @@ def test_policy() -> None:
         RetryPolicy(initial_delay=float("nan"))
     with pytest.raises(ConfigurationError):
         RetryPolicy(max_delay=0.1)
+
+
+def test_rejects_untyped_options() -> None:
+    from typing import Any
+
+    invalid: Any = {}
+    with pytest.raises(ConfigurationError, match="ResourceLimits"):
+        EventClient(URL, limits=invalid)
+    with pytest.raises(ConfigurationError, match="RetryPolicy"):
+        EventClient(URL, retry_policy=invalid)
