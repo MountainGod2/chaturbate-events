@@ -12,18 +12,13 @@ transport handles connection pooling, pagination, request pacing and retries.
 
 ## Installation
 
-Use standard CPython 3.11 or later. To try the client before its first
-PyPI release, install [Rust](https://rustup.rs/) and run `uv sync --locked`
-from the checkout. You can also run `uv add /path/to/chaturbate-events`
-from another uv project.
-
-For a published release, run
+Use standard CPython 3.11 or later. In a uv project, run
 
 ```bash
 uv add chaturbate-events
 ```
 
-With pip, run
+In an activated virtual environment, you can use pip instead.
 
 ```bash
 python -m pip install chaturbate-events
@@ -31,7 +26,7 @@ python -m pip install chaturbate-events
 
 Compatible wheels include the native extension. Building from source requires
 Rust 1.91.1 or later. See the [installation guide](https://mountaingod2.github.io/chaturbate-events/installation/)
-for platform support and troubleshooting.
+for supported platforms, local checkout instructions and troubleshooting.
 
 ## Quickstart
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-29
+
 ### Added
 
 - Connect to the Chaturbate Events API from Python 3.11 or later with an

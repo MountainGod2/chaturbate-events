@@ -4,8 +4,7 @@
 
 Security fixes target the latest published release. Upgrade to the latest
 version when a fix becomes available. Older versions may receive backports
-at the maintainers' discretion. Before the first release, fixes land on
-`main`.
+at the maintainers' discretion.
 
 ## Report a vulnerability
 
