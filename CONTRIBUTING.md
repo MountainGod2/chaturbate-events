@@ -186,7 +186,13 @@ when ready to review them. Renovate opens up to two routine PRs per hour
 and keeps up to three open at once. PR creation triggers CI. Dashboard
 approval starts the update and leaves merging to maintainers.
 
-The uv resolver and Renovate wait 14 days for new releases.
+Renovate waits 14 days for new releases. Weekly lockfile refreshes run in
+separate PRs because a refresh has no single release date. Renovate passes
+the age limit to Cargo using the Rust version in `rust-toolchain.toml`
+(1.100.0 or newer). For `uv.lock` maintenance only, uv enforces the same
+limit through `tool.uv.exclude-newer` in `pyproject.toml`. Keep these
+settings in sync.
+
 For an urgent patch review the upstream advisory and introduce a narrowly
 scoped, documented exception for the affected package, regenerate the lock,
 test and remove the exception when eligible. Review scanner versions and
@@ -206,10 +212,10 @@ of portable wheels locally. Run
 
 - Update Rust in `rust-toolchain.toml`. The [CI workflow](.github/workflows/ci.yml)
   tests the minimum supported Rust version from `Cargo.toml` separately.
-- Pin maturin in `build-system.requires` in `pyproject.toml`. Renovate groups
-  this pin with the development tool in `uv.lock`. For manual changes, run
-  `uv lock --upgrade-package "maturin==$maturin_version"` with the chosen
-  version and commit the lockfile. Review the development range on major upgrades.
+- Pin the same maturin version in `build-system.requires` and the `dev`
+  group in `pyproject.toml` so a lockfile refresh cannot upgrade just one.
+  Renovate groups both pins. For manual changes, update both, run `uv lock`
+  and commit the lockfile.
   The release check rejects a mismatched lockfile and passes the Rust and
   maturin versions to every wheel build.
 - Linux tests install one ABI3 wheel across the supported Python versions.

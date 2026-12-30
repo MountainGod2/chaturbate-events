@@ -7,13 +7,26 @@
   "prHourlyLimit": 2,
   "major": {"dependencyDashboardApproval": true},
   "lockFileMaintenance": {"enabled": true},
+  "cargo": {
+    "minimumReleaseAgePackageManagerSync": true,
+    "lockFileMaintenance": {
+      "branchTopic": "cargo-lock-file-maintenance",
+      "commitMessageTopic": "Cargo.lock"
+    }
+  },
+  "pep621": {
+    "lockFileMaintenance": {
+      "branchTopic": "uv-lock-file-maintenance",
+      "commitMessageTopic": "uv.lock",
+      "minimumReleaseAge": null
+    }
+  },
   "packageRules": [
     {
-      "description": "Update the maturin build pin and its locked development tool together.",
+      "description": "Update the maturin build and development pins together.",
       "matchManagers": ["pep621"],
       "matchPackageNames": ["maturin"],
-      "groupName": "maturin",
-      "rangeStrategy": "update-lockfile"
+      "groupName": "maturin"
     },
     {
       "description": "Coordinate Python version changes with the minimum-version tests, uv commands and release builds.",
