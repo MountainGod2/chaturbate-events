@@ -37,7 +37,7 @@ Security = "https://github.com/MountainGod2/chaturbate-events/security/policy"
 [dependency-groups]
 docs = ["zensical==0.1.6", "mkdocstrings[python]==1.0.8"]
 dev = [
-    "hypothesis==6.173.2",
+    "hypothesis==6.176.1",
     "pytest==9.2.0",
     "pytest-timeout==2.4.0",
     "packaging==26.4",
