@@ -1,9 +1,11 @@
 """Exercise the maintainer command without changing the actual package version."""
 
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
+import release
 from release import ROOT, check, parse_changelog, prepare, python_version, version_key
 
 
@@ -15,6 +17,70 @@ def project(tmp_path: Path) -> Path:
         "# Changelog\n\n## Unreleased\n\n- First change.\n", encoding="utf-8"
     )
     return tmp_path
+
+
+def write_toolchain_files(
+    root: Path,
+    rust: str = "1.101.0",
+    requirement: str = "maturin==1.20.3",
+    locked: str = "1.20.3",
+) -> None:
+    (root / "rust-toolchain.toml").write_text(f'[toolchain]\nchannel = "{rust}"\n')
+    (root / "pyproject.toml").write_text(
+        f'[build-system]\nrequires = ["{requirement}"]\n'
+    )
+    (root / "uv.lock").write_text(
+        f'[[package]]\nname = "maturin"\nversion = "{locked}"\n'
+    )
+
+
+def test_wheel_versions_follow_project_pins(tmp_path: Path) -> None:
+    write_toolchain_files(tmp_path)
+    assert release.toolchain_versions(tmp_path) == ("1.101.0", "v1.20.3")
+
+
+def test_check_appends_wheel_versions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    output = tmp_path / "outputs"
+    output.write_text("existing=value\n")
+    monkeypatch.setattr(
+        sys, "argv", ["release.py", "check", "--toolchain-output", str(output)]
+    )
+    release.main()
+    rust, maturin = release.toolchain_versions(ROOT)
+    assert output.read_text() == f"existing=value\nrust={rust}\nmaturin={maturin}\n"
+
+
+@pytest.mark.parametrize("channel", ["stable", "1.101", r"1.101.0\nextra=1"])
+def test_reject_unpinned_rust(tmp_path: Path, channel: str) -> None:
+    write_toolchain_files(tmp_path, rust=channel)
+    with pytest.raises(ValueError, match="Rust"):
+        release.toolchain_versions(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "requirement", ["maturin>=1.20.3", "maturin==1.20.3rc1", "maturin==1.20.4"]
+)
+def test_reject_unpinned_or_stale_maturin(tmp_path: Path, requirement: str) -> None:
+    write_toolchain_files(tmp_path, requirement=requirement)
+    with pytest.raises(ValueError, match="maturin"):
+        release.toolchain_versions(tmp_path)
+
+
+def test_stale_lock_emits_no_versions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_toolchain_files(tmp_path, locked="1.20.2")
+    output = tmp_path / "outputs"
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        sys, "argv", ["release.py", "check", "--toolchain-output", str(output)]
+    )
+    with pytest.raises(SystemExit) as error:
+        release.main()
+    assert error.value.code == 2
+    assert not output.exists()
 
 
 @pytest.mark.parametrize(

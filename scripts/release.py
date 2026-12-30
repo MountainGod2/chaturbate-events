@@ -17,10 +17,36 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NUMBER = r"(?:0|[1-9][0-9]*)"
+TOOL_VERSION = re.compile(rf"{NUMBER}\.{NUMBER}\.{NUMBER}")
 VERSION = re.compile(
     rf"({NUMBER})\.({NUMBER})\.({NUMBER})(?:-(alpha|beta|rc)\.({NUMBER}))?"
 )
 STAGES = ("alpha", "beta", "rc", None)
+
+
+def toolchain_versions(root: Path) -> tuple[str, str]:
+    """Validate exact pins before passing them to the wheel build action."""
+    toolchain = tomllib.loads((root / "rust-toolchain.toml").read_text())
+    rust = toolchain["toolchain"]["channel"]
+    if not isinstance(rust, str) or not TOOL_VERSION.fullmatch(rust):
+        raise ValueError("Pin Rust to a stable X.Y.Z version in rust-toolchain.toml")
+
+    project = tomllib.loads((root / "pyproject.toml").read_text())
+    requirements = project["build-system"]["requires"]
+    pins = [
+        s.removeprefix("maturin==") for s in requirements if s.startswith("maturin==")
+    ]
+    if len(pins) != 1 or not TOOL_VERSION.fullmatch(pins[0]):
+        raise ValueError(
+            "Pin maturin to a stable X.Y.Z version in build-system.requires"
+        )
+    maturin = pins[0]
+
+    lock = tomllib.loads((root / "uv.lock").read_text())
+    versions = [p["version"] for p in lock["package"] if p["name"] == "maturin"]
+    if versions != [maturin]:
+        raise ValueError(f"Update uv.lock to match maturin=={maturin}")
+    return rust, f"v{maturin}"
 
 
 def version_key(value: str) -> tuple[int, int, int, int, int]:
@@ -180,10 +206,16 @@ def main() -> None:
     verify.add_argument("--tag")
     verify.add_argument("--notes", type=Path)
     verify.add_argument(
+        "--toolchain-output",
+        type=Path,
+        help="Append wheel tool versions to GitHub step outputs",
+    )
+    verify.add_argument(
         "--github", action="store_true", help="Verify the GitHub tag and main history"
     )
     args = parser.parse_args()
     try:
+        rust, maturin = toolchain_versions(ROOT)
         if args.command == "prepare":
             notes = prepare(ROOT, args.version, dry_run=args.dry_run)
             print(
@@ -203,6 +235,10 @@ def main() -> None:
                     parser.error("--notes requires --tag")
                 with args.notes.open("x", encoding="utf-8") as output:
                     print(log.releases[version], file=output)
+            if args.toolchain_output:
+                with args.toolchain_output.open("a", encoding="utf-8") as output:
+                    print(f"rust={rust}", file=output)
+                    print(f"maturin={maturin}", file=output)
             print(f"Validated {version} (PyPI {python_version(version)})")
     except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))

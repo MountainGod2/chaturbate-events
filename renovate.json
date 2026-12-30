@@ -9,6 +9,13 @@
   "lockFileMaintenance": {"enabled": true},
   "packageRules": [
     {
+      "description": "Update the maturin build pin and its locked development tool together.",
+      "matchManagers": ["pep621"],
+      "matchPackageNames": ["maturin"],
+      "groupName": "maturin",
+      "rangeStrategy": "update-lockfile"
+    },
+    {
       "description": "Coordinate Python version changes with the minimum-version tests, uv commands and release builds.",
       "matchManagers": ["github-actions", "pyenv"],
       "matchDepNames": ["python"],

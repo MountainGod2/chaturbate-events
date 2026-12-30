@@ -204,9 +204,14 @@ of portable wheels locally. Run
 
 ## Compatibility and CI
 
-- The [CI workflow](.github/workflows/ci.yml) checks the minimum Rust version
-  from `Cargo.toml`. When updating `rust-toolchain.toml`, keep the separate
-  `rust-toolchain` pin in the release workflow in sync.
+- Update Rust in `rust-toolchain.toml`. The [CI workflow](.github/workflows/ci.yml)
+  tests the minimum supported Rust version from `Cargo.toml` separately.
+- Pin maturin in `build-system.requires` in `pyproject.toml`. Renovate groups
+  this pin with the development tool in `uv.lock`. For manual changes, run
+  `uv lock --upgrade-package "maturin==$maturin_version"` with the chosen
+  version and commit the lockfile. Review the development range on major upgrades.
+  The release check rejects a mismatched lockfile and passes the Rust and
+  maturin versions to every wheel build.
 - Linux tests install one ABI3 wheel across the supported Python versions.
   A separate job tests the minimum Pydantic version on the oldest supported
   Python. Windows and macOS CI build from source. Release tags bypass CI's
