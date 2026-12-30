@@ -179,6 +179,13 @@ The hook scans staged changes. CI also checks the working tree and history.
 Use synthetic values in tests. Never bypass a real finding by expanding
 an allowlist. Rotate exposed tokens before removing them from history.
 
+## Dependency updates
+
+Approve major updates in the [Renovate dashboard](https://github.com/MountainGod2/chaturbate-events/issues/4)
+when ready to review them. Renovate opens up to two routine PRs per hour
+and keeps up to three open at once. PR creation triggers CI. Dashboard
+approval starts the update and leaves merging to maintainers.
+
 The uv resolver and Renovate wait 14 days for new releases.
 For an urgent patch review the upstream advisory and introduce a narrowly
 scoped, documented exception for the affected package, regenerate the lock,

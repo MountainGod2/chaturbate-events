@@ -3,6 +3,9 @@
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "timezone": "America/Edmonton",
   "minimumReleaseAge": "14 days",
+  "prConcurrentLimit": 3,
+  "prHourlyLimit": 2,
+  "major": {"dependencyDashboardApproval": true},
   "lockFileMaintenance": {"enabled": true},
   "packageRules": [
     {
