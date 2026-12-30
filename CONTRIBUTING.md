@@ -195,8 +195,14 @@ settings in sync.
 
 For an urgent patch review the upstream advisory and introduce a narrowly
 scoped, documented exception for the affected package, regenerate the lock,
-test and remove the exception when eligible. Review scanner versions and
-upstream digests together. Check all duplicate crate warnings from cargo-deny.
+test and remove the exception when eligible. Check all duplicate crate
+warnings from cargo-deny.
+
+Renovate tracks pip-audit, zizmor and Twine in the scripts, workflows and
+examples above. For Gitleaks and cargo-deny, keep each repository, release
+tag and SHA-256 digest together on one `install_scanner` line. Verify the
+digest against the upstream Linux x86-64 archive before merging. The
+installer checks the digest before unpacking either scanner.
 
 The [distribution verifier](scripts/verify_distributions.py) compares Python
 requirements and dependencies with `pyproject.toml`. It also checks archive
