@@ -4,5 +4,14 @@
   "timezone": "America/Edmonton",
   "minimumReleaseAge": "14 days",
   "lockFileMaintenance": {"enabled": true},
+  "packageRules": [
+    {
+      "description": "Coordinate Python version changes with the minimum-version tests, uv commands and release builds.",
+      "matchManagers": ["github-actions", "pyenv"],
+      "matchDepNames": ["python"],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
+    }
+  ],
   "labels": ["dependencies"]
 }
