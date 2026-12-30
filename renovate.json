@@ -3,8 +3,18 @@
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "timezone": "America/Edmonton",
   "minimumReleaseAge": "14 days",
+  "prConcurrentLimit": 3,
+  "prHourlyLimit": 2,
+  "major": {"dependencyDashboardApproval": true},
   "lockFileMaintenance": {"enabled": true},
   "packageRules": [
+    {
+      "description": "Update the maturin build pin and its locked development tool together.",
+      "matchManagers": ["pep621"],
+      "matchPackageNames": ["maturin"],
+      "groupName": "maturin",
+      "rangeStrategy": "update-lockfile"
+    },
     {
       "description": "Coordinate Python version changes with the minimum-version tests, uv commands and release builds.",
       "matchManagers": ["github-actions", "pyenv"],
