@@ -151,7 +151,7 @@ requires-dist = [{ name = "pydantic", specifier = ">=2.11,<3" }]
 [package.metadata.requires-dev]
 dev = [
     { name = "hypothesis", specifier = "==6.176.1" },
-    { name = "maturin", specifier = ">=1,<2" },
+    { name = "maturin", specifier = "==1.16.0" },
     { name = "packaging", specifier = "==26.4" },
     { name = "pyrefly", specifier = "==1.5.3" },
     { name = "pytest", specifier = "==9.2.0" },

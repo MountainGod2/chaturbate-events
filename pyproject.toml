@@ -45,7 +45,7 @@ dev = [
     "pytest-cov==7.1.0",
     "ruff==0.17.7",
     "pyrefly==1.5.3",
-    "maturin>=1,<2",
+    "maturin==1.16.0",
     "trustme==1.2.1",
 ]
 

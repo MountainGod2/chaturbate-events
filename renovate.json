@@ -7,13 +7,60 @@
   "prHourlyLimit": 2,
   "major": {"dependencyDashboardApproval": true},
   "lockFileMaintenance": {"enabled": true},
+  "cargo": {
+    "minimumReleaseAgePackageManagerSync": true,
+    "lockFileMaintenance": {
+      "branchTopic": "cargo-lock-file-maintenance",
+      "commitMessageTopic": "Cargo.lock"
+    }
+  },
+  "pep621": {
+    "lockFileMaintenance": {
+      "branchTopic": "uv-lock-file-maintenance",
+      "commitMessageTopic": "uv.lock",
+      "minimumReleaseAge": null
+    }
+  },
+  "customDatasources": {
+    "scanner": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/{{{packageName}}}/releases",
+      "transformTemplates": [
+        "$[draft = false and prerelease = false and published_at and $match(tag_name, /^v?\\d+\\.\\d+\\.\\d+$/)]",
+        "$.($archive := '{{{packageName}}}' = 'gitleaks/gitleaks' ? 'gitleaks_' & $substringAfter(tag_name, 'v') & '_linux_x64.tar.gz' : 'cargo-deny-' & tag_name & '-x86_64-unknown-linux-musl.tar.gz'; {'version': tag_name, 'releaseTimestamp': published_at, 'digest': assets[name = $archive].digest})",
+        "$[$type(digest) = 'string' and $match(digest, /^sha256:[a-f0-9]{64}$/)]",
+        "{'sourceUrl': 'https://github.com/{{{packageName}}}', 'releases': [$.{'version': version, 'releaseTimestamp': releaseTimestamp, 'digest': $substringAfter(digest, ':')}]}"
+      ]
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["scripts/security-tools.sh"],
+      "matchStrings": [
+        "install_scanner (?<depName>gitleaks/gitleaks|EmbarkStudios/cargo-deny) (?<currentValue>v?\\d+\\.\\d+\\.\\d+) (?<currentDigest>[a-f0-9]{64})\\b"
+      ],
+      "datasourceTemplate": "custom.scanner",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        ".github/workflows/security.yml",
+        ".github/workflows/release.yml",
+        "scripts/audit_python.py",
+        "CONTRIBUTING.md"
+      ],
+      "matchStrings": ["\\b(?<depName>pip-audit|zizmor|twine)==(?<currentValue>\\d+\\.\\d+\\.\\d+)\\b"],
+      "datasourceTemplate": "pypi",
+      "versioningTemplate": "pep440"
+    }
+  ],
   "packageRules": [
     {
-      "description": "Update the maturin build pin and its locked development tool together.",
+      "description": "Update the maturin build and development pins together.",
       "matchManagers": ["pep621"],
       "matchPackageNames": ["maturin"],
-      "groupName": "maturin",
-      "rangeStrategy": "update-lockfile"
+      "groupName": "maturin"
     },
     {
       "description": "Coordinate Python version changes with the minimum-version tests, uv commands and release builds.",
